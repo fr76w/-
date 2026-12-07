@@ -93,7 +93,7 @@
   <!-- Top Navigation / HUD -->
   <header class="sticky top-0 z-30 bg-gradient-to-l from-red-950 via-red-900 to-red-950 text-white border-b-2 border-amber-400/70 shadow-lg">
     <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5">
+      <button id="btn-home-logo" type="button" class="flex items-center gap-2.5 text-right cursor-pointer hover:opacity-90 transition" title="الرجوع إلى الواجهة الرئيسية">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-red-950 font-black text-xl flex items-center justify-center shadow-md shrink-0">
           إ
         </div>
@@ -104,9 +104,17 @@
           </h1>
           <p id="hud-rank-label" class="text-[11px] sm:text-xs text-amber-200/90 font-medium">الرتبة: مبتدئ طموح • 0 XP</p>
         </div>
-      </div>
+      </button>
 
       <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <button id="btn-hud-back" type="button" class="hidden items-center gap-1 bg-white/15 hover:bg-white/25 border border-white/25 text-white px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer" title="الرجوع للصفحة السابقة">
+          <span>↩️</span>
+          <span>رجوع</span>
+        </button>
+        <button id="btn-hud-home" type="button" class="hidden items-center gap-1 bg-amber-400/20 hover:bg-amber-400/35 border border-amber-300/45 text-amber-200 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer" title="الرجوع للواجهة الرئيسية">
+          <span>🏠</span>
+          <span class="hidden sm:inline">الرئيسية</span>
+        </button>
         <div class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold" title="النجوم المكتسبة">
           <span>⭐</span>
           <span id="hud-stars">0 / 30</span>
@@ -191,9 +199,12 @@
     <section id="view-play" class="hidden space-y-4 animate-pop">
       <!-- Top Arena Bar -->
       <div class="bg-white rounded-2xl p-3.5 sm:p-4 card-shadow border border-red-100 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
-          <button id="btn-exit-level" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-            ← الخريطة
+        <div class="flex items-center gap-2 flex-wrap">
+          <button id="btn-prev-q" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer" title="الرجوع للسؤال السابق أو الصفحة السابقة">
+            ↩️ السابق
+          </button>
+          <button id="btn-exit-level" type="button" class="px-3 py-1.5 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-xs sm:text-sm font-bold transition cursor-pointer" title="الرجوع للواجهة الرئيسية">
+            🏠 الرئيسية
           </button>
           <div>
             <div id="play-world-label" class="text-[11px] font-bold text-red-800">العالم الأول</div>
@@ -281,7 +292,10 @@
             <span id="q-feedback-xp" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
           </div>
           <p id="q-feedback-exp" class="text-sm leading-relaxed font-medium"></p>
-          <div class="flex justify-end">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button id="btn-feedback-prev" type="button" class="px-4 py-2.5 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 font-bold text-sm transition cursor-pointer">
+              ➡️ السؤال السابق
+            </button>
             <button id="btn-next-q" type="button" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-sm shadow transition cursor-pointer">
               السؤال التالي ⬅️
             </button>
@@ -326,8 +340,11 @@
           <button id="btn-res-review" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer">
             📋 مراجعة الإجابات
           </button>
-          <button id="btn-res-map" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer">
-            🗺️ الخريطة
+          <button id="btn-res-back" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer">
+            ↩️ رجوع
+          </button>
+          <button id="btn-res-map" type="button" class="px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-800 font-bold text-sm transition cursor-pointer">
+            🏠 الواجهة الرئيسية
           </button>
         </div>
       </div>
@@ -343,9 +360,14 @@
     <section id="view-mistakes" class="hidden max-w-4xl mx-auto space-y-5 animate-pop">
       <div class="bg-white rounded-2xl p-4 sm:p-6 card-shadow border border-red-100 flex flex-wrap items-center justify-between gap-3">
         <div class="flex items-center gap-3">
-          <button id="btn-mistakes-back" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
-            ← الخريطة
-          </button>
+          <div class="flex items-center gap-1.5">
+            <button id="btn-mistakes-back" type="button" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+              ↩️ رجوع
+            </button>
+            <button id="btn-mistakes-home" type="button" class="px-3 py-2 rounded-xl bg-red-50 hover:bg-red-100 text-red-800 border border-red-200 text-xs sm:text-sm font-bold transition cursor-pointer">
+              🏠 الرئيسية
+            </button>
+          </div>
           <div>
             <h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
               <span>📝 دفتر الأخطاء</span>
@@ -1223,10 +1245,59 @@
     }
 
     // ==================== GAMEPLAY ENGINE ====================
-    function showView(viewId) {
+    let currentView = 'view-map';
+    const viewHistory = [];
+
+    function updateNavButtons() {
+      const isHome = currentView === 'view-map';
+      const hudBack = document.getElementById('btn-hud-back');
+      const hudHome = document.getElementById('btn-hud-home');
+      if (hudHome) {
+        hudHome.classList.toggle('hidden', isHome);
+        hudHome.classList.toggle('flex', !isHome);
+      }
+      if (hudBack) {
+        const canBack = !isHome || viewHistory.length > 0;
+        hudBack.classList.toggle('hidden', !canBack);
+        hudBack.classList.toggle('flex', canBack);
+      }
+    }
+
+    function showView(viewId, skipHistory = false) {
+      if (!skipHistory && currentView && currentView !== viewId) {
+        viewHistory.push(currentView);
+      }
+      currentView = viewId;
       ['view-map', 'view-play', 'view-result', 'view-mistakes'].forEach(id => {
         document.getElementById(id).classList.toggle('hidden', id !== viewId);
       });
+      updateNavButtons();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goHome() {
+      sfx.click();
+      stopTimer();
+      viewHistory.length = 0;
+      renderMap();
+      showView('view-map', true);
+    }
+
+    function goBack() {
+      sfx.click();
+      if (currentView === 'view-play' && session && session.idx > 0) {
+        prevQuestion();
+        return;
+      }
+      stopTimer();
+      const prev = viewHistory.pop();
+      if (prev && prev !== currentView) {
+        if (prev === 'view-map') renderMap();
+        if (prev === 'view-mistakes') renderMistakesView();
+        showView(prev, true);
+      } else {
+        goHome();
+      }
     }
 
     function stopTimer() {
@@ -1341,6 +1412,10 @@
         visEl.classList.add('hidden');
       }
 
+      // Prev button visibility in feedback
+      const fbPrev = document.getElementById('btn-feedback-prev');
+      if (fbPrev) fbPrev.classList.toggle('hidden', idx === 0);
+
       // Hint & Feedback reset
       document.getElementById('q-hint-box').classList.add('hidden');
       document.getElementById('q-feedback').classList.add('hidden');
@@ -1359,10 +1434,52 @@
       document.getElementById('life-hint').disabled = false;
       document.getElementById('life-time').disabled = !lifelines.time || state.mode === 'practice' || isMistakeMode;
 
-      // Timer
+      // Restore answered state if navigating back to an already-answered question
+      const prevRes = session.results.find(r => r.qIdx === idx);
       const timerTrack = document.getElementById('play-timer-track');
       const timerText = document.getElementById('play-timer-text');
-      if (state.mode === 'challenge' && !isMistakeMode) {
+      if (prevRes) {
+        session.answered = true;
+        stopTimer();
+        timerTrack.classList.add('hidden');
+        timerText.textContent = '✅ تمت الإجابة';
+        timerText.className = 'text-emerald-700 font-black';
+        const btns = document.querySelectorAll('.opt-btn');
+        btns.forEach((btn, i) => {
+          btn.disabled = true;
+          btn.classList.remove('hover:border-red-700', 'hover:bg-red-50/40', 'cursor-pointer');
+          if (i === prevRes.ans) {
+            btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+          } else if (i === prevRes.chosen && !prevRes.correct) {
+            btn.classList.add('border-red-500', 'bg-red-50');
+          } else {
+            btn.classList.add('opacity-60');
+          }
+        });
+        const fb = document.getElementById('q-feedback');
+        const fbTitle = document.getElementById('q-feedback-title');
+        const fbXp = document.getElementById('q-feedback-xp');
+        const fbExp = document.getElementById('q-feedback-exp');
+        const btnNext = document.getElementById('btn-next-q');
+        fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-red-50', 'border-red-200');
+        fb.classList.add('border-2');
+        if (prevRes.correct) {
+          fb.classList.add('bg-emerald-50', 'border-emerald-200');
+          fbTitle.textContent = '✅ إجابة صحيحة! أحسنت';
+          fbTitle.className = 'font-black text-base sm:text-lg text-emerald-800';
+          fbXp.textContent = 'تم الحل';
+          fbXp.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
+        } else {
+          fb.classList.add('bg-red-50', 'border-red-200');
+          fbTitle.textContent = '❌ إجابة غير صحيحة';
+          fbTitle.className = 'font-black text-base sm:text-lg text-red-800';
+          fbXp.textContent = 'مراجعة';
+          fbXp.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-red-200 text-red-900';
+        }
+        fbExp.innerHTML = `<div class="font-black text-slate-900 mb-1">الشرح التفصيلي:</div><div class="leading-relaxed space-y-1">${q.exp}</div>`;
+        const isLast = session.idx === totalQ - 1;
+        btnNext.textContent = isLast ? (isMistakeMode ? 'إنهاء المراجعة 📝' : 'عرض النتيجة النهائية 🏆') : 'السؤال التالي ⬅️';
+      } else if (state.mode === 'challenge' && !isMistakeMode) {
         timerTrack.classList.remove('hidden');
         updateTimerUI();
         stopTimer();
@@ -1378,6 +1495,18 @@
         timerTrack.classList.add('hidden');
         timerText.textContent = '♾️ وقت مفتوح';
         timerText.className = 'text-emerald-700 font-black';
+      }
+    }
+
+    function prevQuestion() {
+      if (!session) return;
+      if (session.idx > 0) {
+        sfx.click();
+        stopTimer();
+        session.idx -= 1;
+        renderQuestion();
+      } else {
+        goBack();
       }
     }
 
@@ -1633,13 +1762,12 @@
     });
 
     document.getElementById('btn-next-q').addEventListener('click', nextQuestion);
-
-    document.getElementById('btn-exit-level').addEventListener('click', () => {
-      sfx.click();
-      stopTimer();
-      renderMap();
-      showView('view-map');
-    });
+    document.getElementById('btn-prev-q').addEventListener('click', prevQuestion);
+    document.getElementById('btn-feedback-prev').addEventListener('click', prevQuestion);
+    document.getElementById('btn-exit-level').addEventListener('click', goHome);
+    document.getElementById('btn-home-logo').addEventListener('click', goHome);
+    document.getElementById('btn-hud-home').addEventListener('click', goHome);
+    document.getElementById('btn-hud-back').addEventListener('click', goBack);
 
     document.getElementById('btn-res-retry').addEventListener('click', () => {
       if (session) startLevel(session.level.id);
@@ -1654,11 +1782,8 @@
       document.getElementById('res-review-box').classList.toggle('hidden');
     });
 
-    document.getElementById('btn-res-map').addEventListener('click', () => {
-      sfx.click();
-      renderMap();
-      showView('view-map');
-    });
+    document.getElementById('btn-res-back').addEventListener('click', goBack);
+    document.getElementById('btn-res-map').addEventListener('click', goHome);
 
     document.getElementById('mode-challenge').addEventListener('click', () => {
       sfx.click();
@@ -1768,11 +1893,8 @@
       showView('view-mistakes');
     });
 
-    document.getElementById('btn-mistakes-back').addEventListener('click', () => {
-      sfx.click();
-      renderMap();
-      showView('view-map');
-    });
+    document.getElementById('btn-mistakes-back').addEventListener('click', goBack);
+    document.getElementById('btn-mistakes-home').addEventListener('click', goHome);
 
     document.getElementById('btn-practice-mistakes').addEventListener('click', startMistakeQuiz);
 
