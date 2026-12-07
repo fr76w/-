@@ -1,0 +1,1854 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>بصمة إتقان | تحدي القدرات الكمي</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;800&family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --brand-maroon: #7f1d1d;
+      --brand-maroon-dark: #450a0a;
+      --brand-gold: #f59e0b;
+      --brand-gold-light: #fef3c7;
+    }
+    body {
+      font-family: 'Tajawal', 'Inter', system-ui, -apple-system, sans-serif;
+      background: linear-gradient(160deg, #fffbf5 0%, #f8fafc 45%, #fef2f2 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      font-size: 0.9em;
+      line-height: 1.1;
+    }
+    .frac > span:first-child {
+      border-bottom: 1.8px solid currentColor;
+      padding: 0 4px 1px;
+    }
+    .frac > span:last-child {
+      padding: 1px 4px 0;
+    }
+    .sqrt {
+      display: inline-flex;
+      align-items: center;
+      direction: ltr;
+      margin: 0 2px;
+    }
+    .sqrt-sym {
+      font-weight: 800;
+      font-size: 1.15em;
+      margin-right: -1px;
+    }
+    .sqrt-rad {
+      border-top: 1.8px solid currentColor;
+      padding: 0 4px 0 3px;
+      line-height: 1.15;
+    }
+    .ltr-math {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-block;
+    }
+    .card-shadow {
+      box-shadow: 0 10px 30px -10px rgba(127, 29, 29, 0.14), 0 4px 12px -4px rgba(15, 23, 42, 0.06);
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.94); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .animate-shake {
+      animation: shake 0.38s ease-in-out;
+    }
+    @keyframes pulseGold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.45); }
+      50% { box-shadow: 0 0 0 8px rgba(245, 158, 11, 0); }
+    }
+    .boss-glow {
+      animation: pulseGold 2s infinite;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-200 selection:text-red-950">
+
+  <!-- Top Navigation / HUD -->
+  <header class="sticky top-0 z-30 bg-gradient-to-l from-red-950 via-red-900 to-red-950 text-white border-b-2 border-amber-400/70 shadow-lg">
+    <div class="max-w-6xl mx-auto px-3 sm:px-5 py-2.5 flex flex-wrap items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-red-950 font-black text-xl flex items-center justify-center shadow-md shrink-0">
+          إ
+        </div>
+        <div>
+          <h1 class="font-black text-base sm:text-lg leading-tight tracking-tight flex items-center gap-1.5">
+            <span>بصمة إتقان</span>
+            <span class="hidden sm:inline-block text-xs font-bold bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full">القدرات الكمي</span>
+          </h1>
+          <p id="hud-rank-label" class="text-[11px] sm:text-xs text-amber-200/90 font-medium">الرتبة: مبتدئ طموح • 0 XP</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2.5 flex-wrap">
+        <div class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold" title="النجوم المكتسبة">
+          <span>⭐</span>
+          <span id="hud-stars">0 / 30</span>
+        </div>
+        <div class="flex items-center gap-1 bg-white/10 border border-white/15 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold" title="أعلى سلسلة إجابات صحيحة">
+          <span>🔥</span>
+          <span id="hud-streak">0</span>
+        </div>
+        <button id="btn-mistakes" type="button" class="flex items-center gap-1 bg-rose-500/25 hover:bg-rose-500/40 border border-rose-300/40 text-rose-100 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>📝</span>
+          <span class="hidden sm:inline">أخطائي</span>
+          <span id="hud-mistakes-count" class="bg-rose-200 text-red-950 text-[11px] px-1.5 rounded-full">0</span>
+        </button>
+        <button id="btn-achievements" type="button" class="flex items-center gap-1 bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/40 text-amber-200 px-2.5 py-1 rounded-full text-xs sm:text-sm font-bold transition cursor-pointer">
+          <span>🏆</span>
+          <span class="hidden sm:inline">الإنجازات</span>
+          <span id="hud-ach-count" class="bg-amber-400 text-red-950 text-[11px] px-1.5 rounded-full">0</span>
+        </button>
+        <button id="btn-sound" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 border border-white/15 flex items-center justify-center text-sm transition cursor-pointer" title="تبديل الصوت">
+          🔊
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-3 sm:px-5 py-5 sm:py-7">
+
+    <!-- ==================== VIEW 1: WORLD MAP ==================== -->
+    <section id="view-map" class="space-y-6">
+      <!-- Hero & Mode Banner -->
+      <div class="rounded-2xl bg-gradient-to-l from-red-900 via-red-800 to-amber-900 text-white p-5 sm:p-6 card-shadow relative overflow-hidden">
+        <div class="absolute -left-10 -bottom-10 w-44 h-44 bg-amber-400/10 rounded-full blur-2xl pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-bold bg-black/25 text-amber-300 px-3 py-1 rounded-full">
+              <span>🎯</span>
+              <span>10 أقسام حقيقية من ملف بصمة إتقان • 110 أسئلة تفاعلية</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-black leading-snug">حوّل مذاكرة القدرات إلى مغامرة وتحدٍ!</h2>
+            <p class="text-sm sm:text-base text-red-100/90 leading-relaxed">
+              اجتز المراحل العشر عبر 5 عوالم، اجمع النجوم، حافظ على سلسلة الإجابات (Combo)، واهزم <span class="text-amber-300 font-bold">سؤال الزعيم</span> في نهاية كل قسم.
+            </p>
+          </div>
+
+          <div class="flex flex-col sm:flex-row lg:flex-col gap-2.5 shrink-0">
+            <div class="bg-black/25 p-1 rounded-xl flex items-center gap-1 border border-white/15">
+              <button id="mode-challenge" type="button" class="flex-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-red-950 shadow">
+                ⚔️ وضع التحدي
+              </button>
+              <button id="mode-practice" type="button" class="flex-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-white/85 hover:text-white">
+                📖 التدريب المفتوح
+              </button>
+            </div>
+            <p id="mode-desc" class="text-[11px] text-amber-200/90 text-center">
+              3 قلوب + مؤقت 35 ثانية + فتح تدريجي للمراحل
+            </p>
+          </div>
+        </div>
+
+        <!-- XP Progress Bar -->
+        <div class="mt-5 pt-4 border-t border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex-1">
+            <div class="flex justify-between text-xs font-bold mb-1 text-amber-200">
+              <span id="xp-rank-next">التقدم نحو الرتبة التالية</span>
+              <span id="xp-bar-text">0 / 500 XP</span>
+            </div>
+            <div class="w-full h-2.5 bg-black/30 rounded-full overflow-hidden">
+              <div id="xp-bar-fill" class="h-full bg-gradient-to-l from-amber-300 to-amber-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+          <button id="btn-reset-open" type="button" class="text-xs text-red-200 hover:text-white underline underline-offset-4 self-end sm:self-center cursor-pointer">
+            إعادة ضبط التقدم
+          </button>
+        </div>
+      </div>
+
+      <!-- Worlds Container -->
+      <div id="worlds-container" class="space-y-5"></div>
+    </section>
+
+    <!-- ==================== VIEW 2: GAMEPLAY ARENA ==================== -->
+    <section id="view-play" class="hidden space-y-4 animate-pop">
+      <!-- Top Arena Bar -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 card-shadow border border-red-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <button id="btn-exit-level" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+            ← الخريطة
+          </button>
+          <div>
+            <div id="play-world-label" class="text-[11px] font-bold text-red-800">العالم الأول</div>
+            <h3 id="play-level-title" class="font-black text-sm sm:text-base text-slate-900">القسم 1: المجالات</h3>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+          <div id="play-hearts" class="flex items-center gap-1 bg-red-50 border border-red-200 px-2.5 py-1 rounded-full text-sm font-bold text-red-700">
+            ❤️❤️❤️
+          </div>
+          <div id="play-combo-badge" class="hidden items-center gap-1 bg-amber-100 border border-amber-300 px-2.5 py-1 rounded-full text-xs sm:text-sm font-black text-amber-800">
+            🔥 ×1
+          </div>
+          <div class="flex items-center gap-1.5 bg-slate-900 text-amber-300 px-3 py-1 rounded-full text-xs sm:text-sm font-black">
+            <span>⚡</span>
+            <span id="play-score">0 XP</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Dots & Timer -->
+      <div class="bg-white rounded-2xl p-3.5 sm:p-4 card-shadow border border-slate-200/80 space-y-2.5">
+        <div class="flex items-center justify-between text-xs sm:text-sm font-bold">
+          <span id="play-q-counter" class="text-slate-700">سؤال 1 من 11</span>
+          <span id="play-timer-text" class="text-red-800 font-black">⏱️ 35 ثانية</span>
+        </div>
+        <div id="play-dots" class="grid grid-cols-11 gap-1.5"></div>
+        <div id="play-timer-track" class="w-full h-2 bg-slate-100 rounded-full overflow-hidden">
+          <div id="play-timer-fill" class="h-full bg-gradient-to-l from-amber-500 to-red-700 transition-all duration-300" style="width: 100%"></div>
+        </div>
+      </div>
+
+      <!-- Boss Banner -->
+      <div id="boss-banner" class="hidden rounded-2xl bg-gradient-to-l from-amber-500 via-yellow-400 to-amber-500 text-red-950 px-4 py-2.5 font-black text-sm sm:text-base flex items-center justify-center gap-2 shadow-md boss-glow">
+        <span>👑</span>
+        <span>سؤال الزعيم (11 من 11) — نقاط مضاعفة ×2!</span>
+        <span>👑</span>
+      </div>
+
+      <!-- Question Card -->
+      <div id="question-card" class="bg-white rounded-2xl p-5 sm:p-7 card-shadow border border-red-100 space-y-5">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <span id="q-category" class="inline-flex items-center gap-1.5 text-xs font-bold bg-red-50 text-red-800 border border-red-200 px-3 py-1 rounded-full">
+            📐 هندسة
+          </span>
+          <span id="q-source-page" class="text-xs font-medium text-slate-400">بصمة إتقان</span>
+        </div>
+
+        <!-- Question Text -->
+        <div id="q-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed"></div>
+
+        <!-- Comparison / Visual Diagram Container -->
+        <div id="q-visual" class="hidden"></div>
+
+        <!-- Hint Box -->
+        <div id="q-hint-box" class="hidden rounded-xl bg-amber-50 border border-amber-300 p-3.5 text-sm text-amber-950 font-medium flex items-start gap-2">
+          <span class="text-lg leading-none">💡</span>
+          <div id="q-hint-text"></div>
+        </div>
+
+        <!-- Options Grid -->
+        <div id="q-options" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+        <!-- Lifelines -->
+        <div id="lifelines-bar" class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
+          <span class="text-xs font-bold text-slate-500">وسائل المساعدة:</span>
+          <div class="flex flex-wrap gap-2">
+            <button id="life-5050" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 border border-slate-200 hover:border-amber-400 text-xs font-bold text-slate-800 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              🎯 حذف إجابتين
+            </button>
+            <button id="life-hint" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 border border-slate-200 hover:border-amber-400 text-xs font-bold text-slate-800 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              💡 تلميح القاعدة
+            </button>
+            <button id="life-time" type="button" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-amber-100 border border-slate-200 hover:border-amber-400 text-xs font-bold text-slate-800 transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+              ⏳ +15 ثانية
+            </button>
+          </div>
+        </div>
+
+        <!-- Feedback & Explanation -->
+        <div id="q-feedback" class="hidden rounded-2xl p-4 space-y-3 animate-pop">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div id="q-feedback-title" class="font-black text-base sm:text-lg"></div>
+            <span id="q-feedback-xp" class="text-xs font-black px-2.5 py-1 rounded-full"></span>
+          </div>
+          <p id="q-feedback-exp" class="text-sm leading-relaxed font-medium"></p>
+          <div class="flex justify-end">
+            <button id="btn-next-q" type="button" class="px-5 py-2.5 rounded-xl bg-red-800 hover:bg-red-900 text-white font-bold text-sm shadow transition cursor-pointer">
+              السؤال التالي ⬅️
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LEVEL RESULTS ==================== -->
+    <section id="view-result" class="hidden max-w-3xl mx-auto space-y-5 animate-pop">
+      <div class="bg-white rounded-3xl p-6 sm:p-8 card-shadow border border-red-100 text-center space-y-5">
+        <div id="res-stars" class="text-4xl sm:text-5xl tracking-widest">⭐⭐⭐</div>
+        <div>
+          <h2 id="res-title" class="text-2xl sm:text-3xl font-black text-slate-900">أحسنت يا بطل!</h2>
+          <p id="res-subtitle" class="text-sm sm:text-base text-slate-600 mt-1"></p>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 max-w-lg mx-auto">
+          <div class="bg-red-50 border border-red-100 rounded-2xl p-3">
+            <div class="text-xs text-red-700 font-bold">النتيجة</div>
+            <div id="res-score-frac" class="text-xl sm:text-2xl font-black text-red-900 mt-0.5">11 / 11</div>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3">
+            <div class="text-xs text-amber-800 font-bold">النقاط المكتسبة</div>
+            <div id="res-xp" class="text-xl sm:text-2xl font-black text-amber-700 mt-0.5">+250</div>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3">
+            <div class="text-xs text-emerald-800 font-bold">أعلى ستريك</div>
+            <div id="res-streak" class="text-xl sm:text-2xl font-black text-emerald-700 mt-0.5">🔥 5</div>
+          </div>
+        </div>
+
+        <div id="res-new-ach" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-3.5 text-sm font-bold text-amber-900"></div>
+
+        <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+          <button id="btn-res-next" type="button" class="px-5 py-2.5 rounded-xl bg-gradient-to-l from-red-800 to-red-900 hover:from-red-900 hover:to-red-950 text-white font-bold text-sm shadow-md transition cursor-pointer">
+            المرحلة التالية ⬅️
+          </button>
+          <button id="btn-res-retry" type="button" class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-500 text-red-950 font-bold text-sm shadow transition cursor-pointer">
+            🔄 إعادة المرحلة
+          </button>
+          <button id="btn-res-review" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold text-sm transition cursor-pointer">
+            📋 مراجعة الإجابات
+          </button>
+          <button id="btn-res-map" type="button" class="px-4 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-sm transition cursor-pointer">
+            🗺️ الخريطة
+          </button>
+        </div>
+      </div>
+
+      <!-- Review List -->
+      <div id="res-review-box" class="hidden bg-white rounded-2xl p-5 card-shadow border border-slate-200 space-y-3">
+        <h3 class="font-black text-lg text-slate-900">مراجعة أسئلة المرحلة</h3>
+        <div id="res-review-list" class="space-y-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: MISTAKES BANK ==================== -->
+    <section id="view-mistakes" class="hidden max-w-4xl mx-auto space-y-5 animate-pop">
+      <div class="bg-white rounded-2xl p-4 sm:p-6 card-shadow border border-red-100 flex flex-wrap items-center justify-between gap-3">
+        <div class="flex items-center gap-3">
+          <button id="btn-mistakes-back" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition cursor-pointer">
+            ← الخريطة
+          </button>
+          <div>
+            <h2 class="text-xl sm:text-2xl font-black text-slate-900 flex items-center gap-2">
+              <span>📝 دفتر الأخطاء</span>
+              <span id="mistakes-total-badge" class="text-xs font-black bg-red-100 text-red-800 px-2.5 py-0.5 rounded-full">0 سؤال</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-500">كل سؤال تخطئ فيه يُحفظ هنا تلقائياً لتراجعه وتتقنه لاحقاً.</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="btn-practice-mistakes" type="button" class="px-4 py-2 rounded-xl bg-gradient-to-l from-red-800 to-red-900 hover:from-red-900 hover:to-red-950 text-white font-bold text-xs sm:text-sm shadow transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            🎯 اختبرني في أخطائي
+          </button>
+          <button id="btn-clear-mistakes" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-red-100 text-slate-700 hover:text-red-800 font-bold text-xs sm:text-sm transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+            🗑️ مسح الكل
+          </button>
+        </div>
+      </div>
+
+      <div id="mistakes-list" class="space-y-4"></div>
+    </section>
+
+  </main>
+
+  <!-- ==================== MODALS ==================== -->
+  <!-- Achievements Modal -->
+  <div id="modal-ach" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-lg w-full p-6 space-y-4 shadow-2xl animate-pop max-h-[85vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="text-xl font-black text-slate-900 flex items-center gap-2">🏆 لوحة الإنجازات</h3>
+        <button id="btn-close-ach" type="button" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 font-bold text-slate-600 cursor-pointer">✕</button>
+      </div>
+      <div id="ach-list" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modal-reset" class="hidden fixed inset-0 z-50 bg-black/60 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 space-y-4 shadow-2xl animate-pop text-center">
+      <div class="text-4xl">⚠️</div>
+      <h3 class="text-lg font-black text-slate-900">هل تريد إعادة ضبط التقدم؟</h3>
+      <p class="text-sm text-slate-600">سيتم مسح جميع النجوم والنقاط والشارات المحفوظة والبدء من جديد.</p>
+      <div class="flex items-center justify-center gap-3 pt-2">
+        <button id="btn-reset-confirm" type="button" class="px-4 py-2 rounded-xl bg-red-700 hover:bg-red-800 text-white font-bold text-sm cursor-pointer">نعم، امسح التقدم</button>
+        <button id="btn-reset-cancel" type="button" class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm cursor-pointer">إلغاء</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (() => {
+    // ==================== MATH & VISUAL HELPERS ====================
+    const f = (n, d) => `<span class="frac"><span>${n}</span><span>${d}</span></span>`;
+    const p = (b, e) => `${b}<sup>${e}</sup>`;
+    const rt = (x) => `<span class="sqrt"><span class="sqrt-sym">√</span><span class="sqrt-rad">${x}</span></span>`;
+    const CMP_OPTS = ['القيمة الأولى أكبر', 'القيمة الثانية أكبر', 'القيمتان متساويتان', 'المعطيات غير كافية'];
+
+    function tbl(headers, rows) {
+      return `
+        <div class="overflow-x-auto rounded-xl border border-slate-200 my-2">
+          <table class="w-full text-xs sm:text-sm text-center border-collapse">
+            <thead class="bg-red-900 text-white">
+              <tr>${headers.map(h => `<th class="py-2 px-2.5 border-l border-red-800 last:border-l-0 font-bold">${h}</th>`).join('')}</tr>
+            </thead>
+            <tbody>
+              ${rows.map((r, i) => `<tr class="${i % 2 === 0 ? 'bg-white' : 'bg-red-50/40'} border-t border-slate-200">${r.map(c => `<td class="py-1.5 px-2.5 border-l border-slate-200 last:border-l-0 font-medium">${c}</td>`).join('')}</tr>`).join('')}
+            </tbody>
+          </table>
+        </div>`;
+    }
+
+    function svgBox(inner, w = 320, h = 180) {
+      return `<div class="flex justify-center my-2"><svg viewBox="0 0 ${w} ${h}" class="w-full max-w-sm h-auto bg-slate-50 rounded-xl border border-slate-200 p-2">${inner}</svg></div>`;
+    }
+
+    // ==================== GROUNDED DATA: 5 WORLDS × 2 SECTIONS × 11 QUESTIONS = 110 QUESTIONS ====================
+    const WORLDS = [
+      { id: 1, title: 'العالم الأول: القسم الأول في الاختبار', color: 'from-red-800 to-red-950', icon: '🏛️' },
+      { id: 2, title: 'العالم الثاني: القسم الثاني في الاختبار', color: 'from-amber-700 to-red-900', icon: '🎓' },
+      { id: 3, title: 'العالم الثالث: القسم الثالث في الاختبار', color: 'from-rose-800 to-red-950', icon: '⚡' },
+      { id: 4, title: 'العالم الرابع: القسم الرابع في الاختبار', color: 'from-red-900 to-stone-900', icon: '📊' },
+      { id: 5, title: 'العالم الخامس: القسم الخامس في الاختبار', color: 'from-amber-800 to-stone-900', icon: '👑' }
+    ];
+
+    const LEVELS = [
+      // ==================== LEVEL 1: المجالات (ص 7–17) ====================
+      {
+        id: 1, worldId: 1, num: '1', title: 'المجالات', pages: 'ص 7–17',
+        questions: [
+          { cat: 'جبر وأسس', q: `إذا كان ${p('س', 3)} = 343، أوجد قيمة س`, opts: ['6', '7', '8', '9'], ans: 1,
+            hint: 'ابحث عن العدد الذي إذا ضُرب في نفسه ثلاث مرات كان الناتج 343 (يمكنك تجريب الخيارات بأخذ آحاد كل عدد).',
+            exp: `١) نريد عدداً مكعبه يساوي 343، أي ${p('س', 3)} = 343.<br>٢) بتجريب الخيارات: 7 × 7 = 49، ثم 49 × 7 = 343.<br>٣) إذن س = 7.` },
+          { cat: 'سرعة وزمن', q: 'يسير قطار 1 كم في دقيقة و20 ثانية، كم يسير في الساعة؟', opts: ['40', '45', '50', '60'], ans: 1,
+            hint: 'حوّل الزمنين إلى ثوانٍ: الدقيقة و20 ثانية = 80 ثانية، والساعة الكاملة = 60 × 60 = 3600 ثانية، ثم اقسم.',
+            exp: '١) نحوّل الزمن إلى ثوانٍ: الدقيقة و20 ثانية = 60 + 20 = 80 ثانية.<br>٢) الساعة الواحدة = 60 دقيقة × 60 ثانية = 3600 ثانية.<br>٣) المسافة في الساعة = 3600 ÷ 80 = 360 ÷ 8 = 45 كم.' },
+          { cat: 'نسب مئوية', q: 'إذا كان راتب أحمد الشهري 7000 ريال ويوفر منه 15%، كم يوفر في السنة؟', opts: ['12000', '12200', '12400', '12600'], ans: 3,
+            hint: 'احسب التوفير الشهري أولاً (15% من 7000، أي 10% + 5%)، ثم اضرب الناتج في 12 شهراً.',
+            exp: '١) نحسب 10% من 7000 = 700 ريال، و5% نصفها = 350 ريالاً.<br>٢) إذن التوفير الشهري = 700 + 350 = 1050 ريالاً.<br>٣) التوفير السنوي (12 شهراً) = 1050 × 12 = 12600 ريال.' },
+          { cat: 'ربح وخسارة', q: 'اشترت عائلة أحمد سيارة بمبلغ 38000 ريال وباعوها بربح 10%، كم سعر بيع السيارة؟', opts: ['40000', '41800', '42800', '43400'], ans: 1,
+            hint: 'احسب مقدار الربح (10% من 38000 وذلك بحذف صفر واحد)، ثم أضفه إلى السعر الأصلي.',
+            exp: '١) مقدار الربح = 10% × 38000 = 3800 ريال.<br>٢) سعر البيع = السعر الأصلي + الربح = 38000 + 3800 = 41800 ريال.' },
+          { cat: 'مقارنات', type: 'compare', q: 'قارن بين القيمتين التاليتين:', q1: f(11, 111), q2: '0.1', opts: CMP_OPTS, ans: 1,
+            hint: `حوّل 0.1 إلى كسر عشري ${f(1, 10)} ثم اضرب بسطه ومقامه في 11 ليصبح البسط متساوياً في القيمتين، وقارن المقامين.`,
+            exp: `١) القيمة الثانية: 0.1 = ${f(1, 10)} = ${f(11, 110)}.<br>٢) القيمة الأولى: ${f(11, 111)}.<br>٣) عند تساوي البسط (11)، الكسر ذو المقام الأصغر هو الأكبر: 110 < 111، إذن ${f(11, 110)} > ${f(11, 111)}، فالقيمة الثانية أكبر.` },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'في المثلث القائم المجاور (زواياه 90°، 30°، ص)، قارن بين:', q1: `${f(1, 2)} س`, q2: 'ص',
+            visual: svgBox(`<polygon points="70,150 210,150 70,40" fill="#fef2f2" stroke="#7f1d1d" stroke-width="2.5"/><line x1="210" y1="150" x2="280" y2="150" stroke="#7f1d1d" stroke-width="2.5"/><rect x="70" y="136" width="14" height="14" fill="none" stroke="#7f1d1d" stroke-width="2"/><text x="85" y="75" font-size="14" font-weight="bold" fill="#7f1d1d">30°</text><text x="172" y="142" font-size="14" font-weight="bold" fill="#7f1d1d">ص</text><text x="235" y="138" font-size="14" font-weight="bold" fill="#b45309">س</text>`, 310, 175),
+            opts: CMP_OPTS, ans: 2,
+            hint: 'الزاوية الخارجية للمثلث (س) تساوي مجموع الزاويتين الداخلتين البعيدتين (90° + 30°)، ومجموع زوايا المثلث 180°.',
+            exp: `١) في المثلث: ص = 180° - (90° + 30°) = 60°.<br>٢) الزاوية الخارجية س = 90° + 30° = 120° (أو مكملة ص على الخط المستقيم: 180° - 60° = 120°).<br>٣) إذن القيمة الأولى = ${f(1, 2)} × 120° = 60°، والثانية ص = 60°، فالقيمتان متساويتان.` },
+          { cat: 'هندسة', q: 'في الشكل التالي مربع ب ج د هـ مساحته 100 سم² وعليه مثلث متطابق الضلعين أ ب هـ مساحته 10 سم²، أوجد طول أ د',
+            visual: svgBox(`<rect x="95" y="75" width="90" height="90" fill="#fffbeb" stroke="#1e293b" stroke-width="2.2"/><polygon points="95,75 185,75 140,28" fill="#fef2f2" stroke="#1e293b" stroke-width="2.2"/><line x1="140" y1="28" x2="140" y2="165" stroke="#1e293b" stroke-width="1.6" stroke-dasharray="4,3"/><rect x="131" y="156" width="9" height="9" fill="#1e293b"/><line x1="140" y1="28" x2="95" y2="165" stroke="#7f1d1d" stroke-width="2.2"/><line x1="113" y1="47" x2="122" y2="56" stroke="#1e293b" stroke-width="2"/><line x1="167" y1="47" x2="158" y2="56" stroke="#1e293b" stroke-width="2"/><text x="140" y="20" font-size="13" font-weight="bold" fill="#7f1d1d" text-anchor="middle">أ</text><text x="195" y="78" font-size="13" font-weight="bold" fill="#7f1d1d">ب</text><text x="80" y="78" font-size="13" font-weight="bold" fill="#7f1d1d">هـ</text><text x="195" y="170" font-size="13" font-weight="bold" fill="#7f1d1d">ج</text><text x="80" y="170" font-size="13" font-weight="bold" fill="#7f1d1d">د</text>`, 280, 185),
+            opts: ['12', '5', '13', '15'], ans: 2,
+            hint: 'أوجد طول ضلع المربع (جذر 100 = 10)، ثم احسب ارتفاع المثلث من قانون المساحة، وأنشئ مثلثاً قائماً وتره أ د لتطبيق فيثاغورس.',
+            exp: `١) طول ضلع المربع = ${rt(100)} = 10 سم (وهي أيضاً قاعدة المثلث ب هـ).<br>٢) مساحة المثلث = ${f(1, 2)} × القاعدة × الارتفاع ← 10 = ${f(1, 2)} × 10 × الارتفاع ← الارتفاع = 2 سم.<br>٣) المسافة الرأسية من أ إلى القاعدة ج د = 10 + 2 = 12 سم، والمسافة الأفقية من منتصف القاعدة إلى د = 5 سم.<br>٤) من مثلث فيثاغورس المشهور (5، 12، 13): طول أ د = 13 سم.` },
+          { cat: 'هندسة وزوايا', q: 'في الشكل التالي، أوجد قيمة س',
+            visual: svgBox(`<line x1="35" y1="135" x2="275" y2="135" stroke="#1e293b" stroke-width="2.2"/><line x1="55" y1="85" x2="205" y2="15" stroke="#1e293b" stroke-width="2.2"/><line x1="65" y1="45" x2="120" y2="155" stroke="#1e293b" stroke-width="2.2"/><line x1="170" y1="10" x2="255" y2="115" stroke="#1e293b" stroke-width="2.2"/><line x1="240" y1="35" x2="180" y2="160" stroke="#1e293b" stroke-width="2.2"/><polygon points="180,26 168,32 174,44 186,38" fill="#1e293b"/><text x="115" y="127" font-size="12" font-weight="bold" fill="#7f1d1d">130°</text><text x="172" y="127" font-size="12" font-weight="bold" fill="#7f1d1d">60°</text><text x="220" y="88" font-size="11" font-weight="bold" fill="#475569">20°</text><text x="95" y="75" font-size="13" font-weight="bold" fill="#b45309">س</text>`, 310, 165),
+            opts: ['80', '90', '100', '110'], ans: 2,
+            hint: 'مجموع زوايا الشكل الرباعي الداخلي = 360°؛ احسب الزاوية الرابعة داخل الرباعي ثم أوجد مكملتها (س) على الخط المستقيم.',
+            exp: '١) مجموع زوايا الشكل الرباعي = 360°.<br>٢) لدينا ثلاث زوايا داخله: 90° + 130° + 60° = 280°.<br>٣) الزاوية الرابعة الداخلية = 360° - 280° = 80°.<br>٤) بما أن س مكملة لها على خط مستقيم: س = 180° - 80° = 100°.' },
+          { cat: 'جداول وبيانات', q: 'إذا كان هناك 3 مجالات و4 متقدمين، وكل إجابة صحيحة بنقطتين والخطأ بنقطة واحدة، فمن أفضل المتقدمين في مجال الحاسب؟',
+            visual: tbl(['المتقدم', 'لغة إنجليزية', 'حاسب', 'فرنساوي'], [['الأول', '3', '4', '2'], ['الثاني', '2', '4', '4'], ['الثالث', '5', '4', '3'], ['الرابع', '3', '5', '6']]),
+            opts: ['الأول', 'الثاني', 'الثالث', 'الرابع'], ans: 3,
+            hint: 'ركّز على عمود "حاسب" فقط، وقارن درجات المتقدمين الأربعة لتجد الأعلى.',
+            exp: '١) ننظر إلى عمود (حاسب) في الجدول.<br>٢) درجات المتقدمين هي: الأول (4)، الثاني (4)، الثالث (4)، الرابع (5).<br>٣) المتقدم الرابع هو صاحب أعلى درجة (5)، إذن هو الأفضل.' },
+          { cat: 'رسوم بيانية', q: 'الشكل البياني يمثل عدد لوحات رسامين لعامي 1427–1428، أوجد متوسط عدد لوحات هشام للعامين',
+            visual: svgBox(`
+              ${[0,10,20,30,40,50,60,70,80,90,100].map(v => { const y = 148 - v * 1.25; return `<line x1="42" y1="${y}" x2="262" y2="${y}" stroke="${v===0?'#1e293b':'#cbd5e1'}" stroke-width="${v===0?2:1}"/><text x="36" y="${y+3}" font-size="8.5" fill="#475569" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="42" y1="20" x2="42" y2="148" stroke="#1e293b" stroke-width="2"/>
+              <rect x="55" y="${148-50*1.25}" width="15" height="${50*1.25}" fill="#9a4e21"/><rect x="71" y="${148-70*1.25}" width="15" height="${70*1.25}" fill="#deb258"/><text x="70" y="163" font-size="10.5" font-weight="bold" text-anchor="middle">علي</text>
+              <rect x="108" y="${148-60*1.25}" width="15" height="${60*1.25}" fill="#9a4e21"/><rect x="124" y="${148-80*1.25}" width="15" height="${80*1.25}" fill="#deb258"/><text x="123" y="163" font-size="10.5" font-weight="bold" text-anchor="middle">سعيد</text>
+              <rect x="161" y="${148-40*1.25}" width="15" height="${40*1.25}" fill="#9a4e21"/><rect x="177" y="${148-60*1.25}" width="15" height="${60*1.25}" fill="#deb258"/><text x="176" y="163" font-size="10.5" font-weight="bold" text-anchor="middle">هشام</text>
+              <rect x="214" y="${148-40*1.25}" width="15" height="${40*1.25}" fill="#9a4e21"/><rect x="230" y="${148-40*1.25}" width="15" height="${40*1.25}" fill="#deb258"/><text x="229" y="163" font-size="10.5" font-weight="bold" text-anchor="middle">محمد</text>
+              <rect x="276" y="45" width="12" height="10" rx="2" fill="#9a4e21"/><text x="292" y="53" font-size="9.5" font-weight="bold">1427</text>
+              <rect x="276" y="63" width="12" height="10" rx="2" fill="#deb258"/><text x="292" y="71" font-size="9.5" font-weight="bold">1428</text>
+            `, 330, 175),
+            opts: ['50', '60', '70', '80'], ans: 0,
+            hint: 'اقرأ عمودي هشام في الرسم (40 و60)، ثم طبّق قانون المتوسط: مجموع القيم ÷ عددها.',
+            exp: '١) عدد لوحات هشام في العام الأول = 40، وفي العام الثاني = 60.<br>٢) المتوسط الحسابي = (40 + 60) ÷ 2 = 100 ÷ 2 = 50 لوحة.' },
+          { cat: 'جبر (الزعيم)', q: 'إذا كان أ - ب = 5، ب - ج = 3، ج + د = 1، أوجد قيمة أ + د', opts: ['2', '3', '6', '9'], ans: 3,
+            hint: 'اجمع المعادلات الثلاث طرفاً لطرف؛ ستلاحظ أن (- ب) تحذف (+ ب) وأن (- ج) تحذف (+ ج)!',
+            exp: '١) نجمع المعادلات الثلاث معاً:<br>(أ - ب) + (ب - ج) + (ج + د) = 5 + 3 + 1.<br>٢) تحذف (- ب) مع (+ ب)، و(- ج) مع (+ ج).<br>٣) يتبقى لدينا: أ + د = 9.' }
+        ]
+      },
+
+      // ==================== LEVEL 2: السجادة الدائرية (ص 19–29) ====================
+      {
+        id: 2, worldId: 1, num: '2', title: 'السجادة الدائرية', pages: 'ص 19–29',
+        questions: [
+          { cat: 'أعداد', q: 'ما العدد الذي 10 أضعاف آحاده + عشراته يساوي 10 أضعاف عشراته + آحاده؟', opts: ['11', '12', '13', '14'], ans: 0,
+            hint: 'افترض الآحاد (أ) والعشرات (ع)، واكتب المعادلة: 10أ + ع = 10ع + أ، ماذا تستنتج عن أ و ع؟',
+            exp: '١) لتكن خانة الآحاد = أ، وخانة العشرات = ع.<br>٢) حسب نص السؤال: 10أ + ع = 10ع + أ.<br>٣) نجمع المتشابهات: 9أ = 9ع، وبالقسمة على 9 نجد أن: أ = ع.<br>٤) أي أن الآحاد يساوي العشرات، والعدد الوحيد في الخيارات الذي يحقق ذلك هو 11.' },
+          { cat: 'حساب ذهني', q: 'في ناتج ضرب 4532 × 375765 × 599878، ما الرقم في خانة الآحاد؟', opts: ['صفر', '1', '2', '3'], ans: 0,
+            hint: 'لا تضرب الأعداد الكبيرة! يكفي ضرب خانات الآحاد فقط: 2 × 5 × 8.',
+            exp: '١) لمعرفة رقم الآحاد في ناتج الضرب نضرب أرقام الآحاد فقط: 2 × 5 × 8.<br>٢) 2 × 5 = 10 (آحاده صفر)، وأي عدد يُضرب في 10 يكون آحاده صفراً.<br>٣) إذن خانة الآحاد = صفر.' },
+          { cat: 'أعداد وأسس', q: `ما مجموع أرقام العدد ${p(999, 2)}؟`, opts: ['72', '18', '27', '54'], ans: 2,
+            hint: `اكتب 999 على صورة (1000 - 1) ثم طبّق متطابقة مربع الفرق ${p('(أ - ب)', 2)} = ${p('أ', 2)} - 2أب + ${p('ب', 2)}.`,
+            exp: `١) نستخدم المتطابقة: ${p(999, 2)} = ${p('(1000 - 1)', 2)} = 1000000 - 2000 + 1 = 998001.<br>٢) نجمع أرقام الناتج: 9 + 9 + 8 + 0 + 0 + 1 = 27.` },
+          { cat: 'كسور وعشري', q: `أوجد قيمة: ${f('0.1 × 0.1 + 0.02 × 0.02', '0.2 × 0.2 + 0.04 × 0.04')}`, opts: [f(1, 4), f(1, 2), '2', '4'], ans: 0,
+            hint: 'لاحظ أن 0.2 = 2 × 0.1 و 0.04 = 2 × 0.02؛ اسحب 2 × 2 = 4 كعامل مشترك من المقام.',
+            exp: `١) في المقام: 0.2 × 0.2 = 4 × (0.1 × 0.1)، وكذلك 0.04 × 0.04 = 4 × (0.02 × 0.02).<br>٢) بسحب 4 عاملاً مشتركاً من المقام يصبح المقام = 4 × (البسط).<br>٣) باختصار البسط مع القوس في المقام يتبقى: ${f(1, 4)}.` },
+          { cat: 'مقارنات وأسس', type: 'compare', q: 'قارن بين القيمتين:', q1: p(8, 10), q2: p(`(${p(3, 4)})`, 5), opts: CMP_OPTS, ans: 1,
+            hint: `اضرب الأسين في القيمة الثانية لتصبح ${p(3, 20)}، ثم اجعل الأسين متساويين (10) وذلك بكتابة ${p(3, 20)} = ${p(`(${p(3, 2)})`, 10)} = ${p(9, 10)}.`,
+            exp: `١) القيمة الأولى: ${p(8, 10)}.<br>٢) القيمة الثانية: ${p(`(${p(3, 4)})`, 5)} = ${p(3, 20)} = ${p(`(${p(3, 2)})`, 10)} = ${p(9, 10)}.<br>٣) تساوى الأس (10) في القيمتين، وبما أن الأساس 9 > 8، إذن ${p(9, 10)} > ${p(8, 10)}، فالقيمة الثانية أكبر.` },
+          { cat: 'مقارنات حجوم', type: 'compare', q: 'قارن بين:', q1: 'حجم 60 مكعب طول حرفه 0.5 سم', q2: 'حجم مكعب طول حرفه 2 سم', opts: CMP_OPTS, ans: 1,
+            hint: `حجم المكعب = ${p('(طول الحرف)', 3)}. لاحظ أن 0.5 = ${f(1, 2)}، فحجم المكعب الصغير = ${f(1, 8)} سم³.`,
+            exp: `١) القيمة الأولى: حجم المكعب الصغير = ${p('(0.5)', 3)} = ${f(1, 8)} سم³.<br>٢) حجم 60 مكعباً = 60 × ${f(1, 8)} = 7.5 سم³.<br>٣) القيمة الثانية: حجم المكعب الكبير = ${p(2, 3)} = 8 سم³.<br>٤) بما أن 8 > 7.5، إذن القيمة الثانية أكبر.` },
+          { cat: 'هندسة', q: 'غرفة أبعادها 6 م و9 م، وُضع فيها سجاد دائري الشكل نصف قطره 1.5 م، ما أكبر عدد من السجاد يمكن فرشه داخل الغرفة؟', opts: ['2', '4', '6', '8'], ans: 2,
+            hint: 'لا تقسم المساحة على المساحة! الدوائر تُصفّ بالقطر: قطر السجادة = 2 × 1.5 = 3 م، فكم سجادة تسع في الطول وكم في العرض؟',
+            exp: '١) قطر السجادة الواحدة = 2 × 1.5 = 3 م.<br>٢) في طول الغرفة (9 م) يمكن وضع: 9 ÷ 3 = 3 سجادات.<br>٣) في عرض الغرفة (6 م) يمكن وضع: 6 ÷ 3 = سجادتين.<br>٤) أكبر عدد من السجاد = 3 × 2 = 6 سجادات.' },
+          { cat: 'هندسة وزوايا', q: 'في الشكل التالي (خطان متوازيان)، أوجد قيمة س',
+            visual: svgBox(`<line x1="40" y1="35" x2="230" y2="35" stroke="#1e293b" stroke-width="2.5"/><line x1="40" y1="145" x2="230" y2="145" stroke="#1e293b" stroke-width="2.5"/><polygon points="118,30 128,35 118,40" fill="#1e293b"/><polygon points="118,140 128,145 118,150" fill="#1e293b"/><polyline points="230,35 150,90 230,145" fill="none" stroke="#1e293b" stroke-width="2.5"/><text x="186" y="54" font-size="13" font-weight="bold" fill="#7f1d1d">25</text><text x="186" y="137" font-size="13" font-weight="bold" fill="#7f1d1d">37</text><text x="122" y="95" font-size="15" font-weight="bold" fill="#b45309">س</text>`, 300, 175),
+            opts: ['62', '198', '262', '298'], ans: 3,
+            hint: 'ارسم مستقيماً ثالثاً موازياً عند الرأس؛ الزاوية الداخلية المحصورة = 25° + 37° = 62°، وس هي المنعكسة المكملة لـ 360°.',
+            exp: '١) بقاعدة المستقيمات المتوازية (حرف M): الزاوية الحادة الداخلية = 25° + 37° = 62°.<br>٢) بما أن مجموع الزوايا حول نقطة = 360°، فإن الزاوية المنعكسة س = 360° - 62° = 298°.' },
+          { cat: 'رسوم بيانية', q: 'ما عدد الطلاب الحاصلين على 60 درجة؟',
+            visual: svgBox(`
+              ${[0,10,20,30,40,50,60,70,80,90,100].map(v => { const y = 145 - v * 1.25; return `<line x1="48" y1="${y}" x2="268" y2="${y}" stroke="${v===0?'#1e293b':'#cbd5e1'}" stroke-width="${v===0?2:1}"/><text x="42" y="${y+3}" font-size="8.5" fill="#475569" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="48" y1="18" x2="48" y2="145" stroke="#1e293b" stroke-width="2"/>
+              <text x="14" y="85" font-size="9.5" font-weight="bold" fill="#1e293b" transform="rotate(-90 14 85)" text-anchor="middle">عدد الطلاب</text>
+              <rect x="66" y="${145-40*1.25}" width="28" height="${40*1.25}" fill="#4338ca"/><text x="80" y="160" font-size="10.5" font-weight="bold" text-anchor="middle">40</text>
+              <rect x="118" y="${145-55*1.25}" width="28" height="${55*1.25}" fill="#4338ca"/><text x="132" y="160" font-size="10.5" font-weight="bold" text-anchor="middle">60</text>
+              <rect x="170" y="${145-87*1.25}" width="28" height="${87*1.25}" fill="#4338ca"/><text x="184" y="160" font-size="10.5" font-weight="bold" text-anchor="middle">80</text>
+              <rect x="222" y="${145-45*1.25}" width="28" height="${45*1.25}" fill="#4338ca"/><text x="236" y="160" font-size="10.5" font-weight="bold" text-anchor="middle">100</text>
+              <text x="292" y="150" font-size="10" font-weight="bold" fill="#1e293b" text-anchor="middle">الدرجات</text>
+            `, 320, 172),
+            opts: ['87', '55', '45', '41'], ans: 1,
+            hint: 'ابحث على المحور الأفقي عن الدرجة 60 ثم اقرأ الرقم المكتوب أعلى عمودها.',
+            exp: '١) نحدد الدرجة 60 على المحور الأفقي.<br>٢) ارتفاع العمود فوق الدرجة 60 يشير إلى 55 طالباً.' },
+          { cat: 'رسوم بيانية', q: 'أوجد الفرق بين أعلى وأقل قيمة للملابس المستعملة؟',
+            visual: svgBox(`
+              <text x="36" y="18" font-size="10" font-weight="bold" fill="#1e293b" text-anchor="middle">السعر</text>
+              ${[0,150,300,450,600].map(v => { const y = 140 - (v/600)*108; return `<line x1="48" y1="${y}" x2="295" y2="${y}" stroke="${v===0?'#1e293b':'#cbd5e1'}" stroke-width="${v===0?2:1}"/><text x="42" y="${y+3}" font-size="9.5" fill="#334155" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="48" y1="24" x2="48" y2="140" stroke="#1e293b" stroke-width="2"/>
+              <polyline points="68,59 95,72 130,86 165,102 188,118 212,131 236,120 260,113 284,59" fill="none" stroke="#1e293b" stroke-width="2.2"/>
+              ${[[68,59],[95,72],[130,86],[165,102],[188,118],[212,131],[236,120],[260,113],[284,59]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#1e293b"/>`).join('')}
+              <polyline points="74,32 102,48 130,86 165,129 195,120 222,112 248,104 270,96 292,76" fill="none" stroke="#1e293b" stroke-width="2.2" stroke-dasharray="4,3"/>
+              ${[[74,32],[102,48],[130,86],[165,129],[195,120],[222,112],[248,104],[270,96],[292,76]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="2.8" fill="#1e293b"/>`).join('')}
+              <line x1="65" y1="158" x2="95" y2="158" stroke="#1e293b" stroke-width="2" stroke-dasharray="4,2"/><circle cx="80" cy="158" r="2.5" fill="#1e293b"/>
+              <text x="135" y="161" font-size="9.5" font-weight="bold" text-anchor="middle">الملابس الجديدة</text>
+              <line x1="185" y1="158" x2="215" y2="158" stroke="#1e293b" stroke-width="2"/><circle cx="200" cy="158" r="2.5" fill="#1e293b"/>
+              <text x="260" y="161" font-size="9.5" font-weight="bold" text-anchor="middle">الملابس المستعملة</text>
+            `, 315, 172),
+            opts: ['400', '450', '500', '525'], ans: 0,
+            hint: 'حدد أعلى قمة في الخط البياني (450) وأدنى قاع (50)، ثم اطرحهما.',
+            exp: '١) أعلى قيمة للملابس المستعملة = 450.<br>٢) أقل قيمة = 50.<br>٣) الفرق = 450 - 50 = 400.' },
+          { cat: 'أسس (الزعيم)', q: `أوجد قيمة: ${p(`(${f('أ', 'ب')})`, 2)} × ${p(`(${f('ب', 'أ')})`, 3)} × ${p(`(${f('أ', 'ب')})`, 4)} × ${p(`(${f('ب', 'أ')})`, 5)}`, opts: ['1', f(p('أ', 2), p('ب', 2)), f(p('ب', 2), p('أ', 2)), f('أ', 'ب')], ans: 2,
+            hint: `اجمع أسس الكسر ${f('أ', 'ب')} معاً (2 + 4 = 6)، واجمع أسس مقلوبه ${f('ب', 'أ')} معاً (3 + 5 = 8)، ثم اختصر.`,
+            exp: `١) نجمع أسس ${f('أ', 'ب')}: 2 + 4 = 6 ← ${p(`(${f('أ', 'ب')})`, 6)}.<br>٢) نجمع أسس ${f('ب', 'أ')}: 3 + 5 = 8 ← ${p(`(${f('ب', 'أ')})`, 8)}.<br>٣) كل ${f('أ', 'ب')} × ${f('ب', 'أ')} = 1، فيُختصر الأس 6 مع 6 من الأس 8، ويتبقى ${p(`(${f('ب', 'أ')})`, 2)} = ${f(p('ب', 2), p('أ', 2))}.` }
+        ]
+      },
+
+      // ==================== LEVEL 3: حرف W (ص 247–257) ====================
+      {
+        id: 3, worldId: 2, num: '21', title: 'حرف W', pages: 'ص 247–257',
+        questions: [
+          { cat: 'أعداد', q: 'ما الفرق بين أصغر عدد فردي مكون من 3 أرقام وأكبر عدد زوجي مكون من رقمين؟', opts: ['2', '3', '4', '5'], ans: 1,
+            hint: 'أصغر عدد من 3 أرقام هو 100 (لكنه زوجي، فالفردي الذي يليه 101)، وأكبر عدد من رقمين هو 99 (لكنه فردي، فالزوجي الذي يسبقه 98).',
+            exp: '١) أصغر عدد فردي مكون من 3 أرقام = 101.<br>٢) أكبر عدد زوجي مكون من رقمين = 98.<br>٣) الفرق بينهما = 101 - 98 = 3.' },
+          { cat: 'حساب', q: '3 زجاجات سعتهم 5 لتر، سعة زجاجة منهم 3 لتر، أوجد سعة إحدى الزجاجتين الأخرتين علماً بأنهما متساويتان', opts: ['5', '1', '1.5', '2'], ans: 1,
+            hint: 'اطرح سعة الزجاجة الأولى (3 لتر) من المجموع الكلي (5 لتر)، ثم اقسم الباقي بالتساوي على الزجاجتين.',
+            exp: '١) سعة الزجاجتين الأخرتين معاً = 5 - 3 = 2 لتر.<br>٢) بما أنهما متساويتان، فسعة الواحدة = 2 ÷ 2 = 1 لتر.' },
+          { cat: 'نسب مئوية', q: `مدرسة بها 240 طالب، إذا ${f(1, 6)} الطلاب شاركوا في مسابقة حفظ القرآن، و20% في مسابقة الخط، و8 طلاب في الرسم دون اشتراك مزدوج، ما نسبة الذين لم يشاركوا؟`, opts: ['30%', '50%', '40%', '60%'], ans: 3,
+            hint: 'احسب عدد المشاركين في كل نشاط على حدة واجمعهم، ثم اطرحهم من 240 لتعرف غير المشاركين وتحسب نسبتهم.',
+            exp: `١) حفظ القرآن = ${f(1, 6)} × 240 = 40 طالباً.<br>٢) الخط = 20% × 240 = 48 طالباً، والرسم = 8 طلاب.<br>٣) مجموع المشاركين = 40 + 48 + 8 = 96 طالباً.<br>٤) غير المشاركين = 240 - 96 = 144 طالباً، ونسبتهم = (${f(144, 240)}) × 100 = 60%.` },
+          { cat: 'معادلات', q: 'محمد وخالد معهما 850 كتاب، وعدد كتب خالد تزيد عن كتب محمد بـ 150 كتاباً، ما عدد كتب محمد؟', opts: ['200', '300', '375', '350'], ans: 3,
+            hint: 'استخدم قاعدة (المجموع - الفرق) ÷ 2 لإيجاد العدد الأصغر (كتب محمد).',
+            exp: '١) نطرح الزيادة من المجموع الكلي: 850 - 150 = 700 كتاب.<br>٢) نقسم الباقي على 2 لإيجاد نصيب الأصغر (محمد): 700 ÷ 2 = 350 كتاباً.' },
+          { cat: 'متتابعات', q: 'أوجد الحد التالي: 2، 3، 5، 8، 12، ......', opts: ['16', '17', '18', '19'], ans: 1,
+            hint: 'انظر للفرق بين كل حدين متتاليين: (+1)، ثم (+2)، ثم (+3)، ثم (+4)... فكم نضيف الآن؟',
+            exp: '١) نلاحظ نمط الزيادة: 2 + 1 = 3، 3 + 2 = 5، 5 + 3 = 8، 8 + 4 = 12.<br>٢) الزيادة التالية هي (+5): 12 + 5 = 17.' },
+          { cat: 'مقارنات ونسب', type: 'compare', q: 'إذا كانت النسبة بين النساء إلى الرجال 5 : 2 وعدد النساء 30، ونسبة الرجال إلى الأطفال 3 : 7، قارن بين:', q1: 'عدد الأطفال', q2: '25', opts: CMP_OPTS, ans: 0,
+            hint: 'أوجد أولاً عدد الرجال من النسبة الأولى (5 أجزاء نساء = 30)، ثم استخدم عدد الرجال لإيجاد عدد الأطفال من النسبة الثانية.',
+            exp: '١) النساء (5 أجزاء) = 30 ← قيمة الجزء الواحد = 30 ÷ 5 = 6.<br>٢) إذن عدد الرجال = 2 × 6 = 12 رجلاً.<br>٣) في النسبة الثانية (الرجال 3 أجزاء : الأطفال 7 أجزاء): 3 أجزاء = 12 ← الجزء = 4.<br>٤) عدد الأطفال = 7 × 4 = 28 طفلاً، وبما أن 28 > 25، فالقيمة الأولى أكبر.' },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'في المثلث المجاور زواياه الداخلية (س، ص، ع)، قارن بين:', q1: '2(س + ص + ع)', q2: 'أ + ب + ج',
+            visual: svgBox(`<line x1="40" y1="125" x2="260" y2="125" stroke="#1e293b" stroke-width="2.5"/><line x1="175" y1="15" x2="80" y2="150" stroke="#1e293b" stroke-width="2.5"/><line x1="120" y1="15" x2="215" y2="150" stroke="#1e293b" stroke-width="2.5"/><text x="148" y="74" font-size="12" font-weight="bold" text-anchor="middle">س°</text><text x="118" y="118" font-size="12" font-weight="bold">ع°</text><text x="170" y="118" font-size="12" font-weight="bold">ص°</text><text x="165" y="45" font-size="12" font-weight="bold" fill="#7f1d1d">أ°</text><text x="85" y="118" font-size="12" font-weight="bold" fill="#7f1d1d">ج°</text><text x="206" y="118" font-size="12" font-weight="bold" fill="#7f1d1d">ب°</text>`, 300, 160),
+            opts: CMP_OPTS, ans: 2,
+            hint: 'تذكّر قاعدتين ثابتتين: مجموع الزوايا الداخلية للمثلث = 180°، ومجموع الزوايا الخارجية لأي مضلع محدب = 360°.',
+            exp: '١) القيمة الأولى: مجموع الزوايا الداخلية (س + ص + ع) = 180° ← 2 × 180° = 360°.<br>٢) القيمة الثانية: (أ + ب + ج) هي الزوايا الخارجية للمثلث، ومجموعها دائماً = 360°.<br>٣) إذن القيمتان متساويتان.' },
+          { cat: 'هندسة ومساحات', q: 'نصف دائرة داخل مربع، طول نصف قطر الدائرة = 2 سم، أوجد مساحة المظلل',
+            visual: svgBox(`<rect x="90" y="25" width="120" height="120" fill="#b91c1c" stroke="#1e293b" stroke-width="2.5"/><path d="M 90 145 A 60 60 0 0 1 210 145 Z" fill="#ffffff" stroke="#1e293b" stroke-width="1.5"/><circle cx="150" cy="145" r="4" fill="#7f1d1d"/>`, 300, 170),
+            opts: ['16 - 2ط', '16 + 2ط', '16 - ط', '16 + ط'], ans: 0,
+            hint: 'طول ضلع المربع يساوي قطر الدائرة الكامل (2 × 2 = 4 سم)؛ احسب مساحة المربع واطرح منها مساحة نصف الدائرة.',
+            exp: `١) طول ضلع المربع = قطر الدائرة = 2 × 2 = 4 سم ← مساحة المربع = 4 × 4 = 16.<br>٢) مساحة نصف الدائرة = ${f(1, 2)} × ط × ${p(2, 2)} = ${f(1, 2)} × 4ط = 2ط.<br>٣) مساحة المظلل = مساحة المربع - مساحة نصف الدائرة = 16 - 2ط.` },
+          { cat: 'هندسة ومحيط', q: 'سلك صُنع منه مربع طول ضلعه 9 سم، فإذا أُعيد تشكيله لمثلث متطابق الأضلاع، ما طول ضلع المثلث؟', opts: ['3', '6', '12', '18'], ans: 2,
+            hint: 'عند إعادة تشكيل السلك يبقى طوله (المحيط) ثابتاً: احسب محيط المربع أولاً ثم اقسمه على 3 أضلاع.',
+            exp: '١) طول السلك = محيط المربع = 9 × 4 = 36 سم.<br>٢) بما أن المثلث متطابق الأضلاع (3 أضلاع متساوية): طول الضلع = 36 ÷ 3 = 12 سم.' },
+          { cat: 'رسوم بيانية', q: 'ما إجمالي استهلاك الطعام والملابس يوم الثلاثاء؟',
+            visual: svgBox(`
+              ${[0,5,10,15,20,25].map(v => { const y = 140 - v * 4.8; return `<line x1="38" y1="${y}" x2="255" y2="${y}" stroke="#64748b" stroke-width="1"/><text x="32" y="${y+3.5}" font-size="9.5" fill="#334155" text-anchor="end">${v}</text>`; }).join('')}
+              ${[65,100,135,170,205,240].map((x,i) => `<line x1="${x}" y1="20" x2="${x}" y2="140" stroke="#64748b" stroke-width="1"/><text x="${x}" y="155" font-size="9" font-weight="bold" text-anchor="middle">${['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس'][i]}</text>`).join('')}
+              <rect x="38" y="20" width="217" height="120" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+              <polyline points="38,${140-10*4.8} 65,${140-12.5*4.8} 100,${140-10*4.8} 135,${140-10*4.8} 170,${140-20*4.8} 205,${140-15*4.8} 240,${140-15*4.8} 255,${140-15*4.8}" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+              ${[[65,12.5],[100,10],[135,10],[170,20],[205,15],[240,15]].map(([x,v])=>`<circle cx="${x}" cy="${140-v*4.8}" r="3" fill="#dc2626"/>`).join('')}
+              <polyline points="38,${140-5*4.8} 65,${140-5*4.8} 100,${140-3.5*4.8} 135,${140-4*4.8} 170,${140-5*4.8} 205,${140-7.5*4.8} 240,${140-3.5*4.8} 255,${140-3.5*4.8}" fill="none" stroke="#3b82f6" stroke-width="2.2"/>
+              ${[[65,5],[100,3.5],[135,4],[170,5],[205,7.5],[240,3.5]].map(([x,v])=>`<circle cx="${x}" cy="${140-v*4.8}" r="3" fill="#3b82f6"/>`).join('')}
+              <rect x="266" y="72" width="12" height="10" rx="2" fill="#dc2626"/><text x="284" y="80" font-size="10" font-weight="bold">الطعام</text>
+              <rect x="266" y="94" width="12" height="10" rx="2" fill="#3b82f6"/><text x="284" y="102" font-size="10" font-weight="bold">الملابس</text>
+            `, 335, 168),
+            opts: ['10', '25', '15', '30'], ans: 1,
+            hint: 'انظر إلى عمودي يوم الثلاثاء فقط، واجمع ارتفاع عمود الطعام (الأحمر) مع عمود الملابس (الذهبي).',
+            exp: '١) استهلاك الطعام يوم الثلاثاء = 20.<br>٢) استهلاك الملابس يوم الثلاثاء = 5.<br>٣) الإجمالي = 20 + 5 = 25.' },
+          { cat: 'جداول (الزعيم)', q: 'من الجدول التالي لأخطاء الكتابة (صحيح / خطأ)، ما أكثر حرف يوجد فيه أخطاء؟',
+            visual: tbl(['صحيح \\ خطأ', 'A', 'W', 'R', 'N', 'M', 'B'], [['B', '5', '8', '7', '1', '3', '—'], ['M', '6', '10', '0', '2', '—', '2'], ['N', '2', '0', '4', '—', '2', '0'], ['W', '0', '1', '—', '4', '5', '1'], ['R', '3', '—', '8', '6', '0', '2'], ['A', '—', '2', '6', '0', '4', '3']]),
+            opts: ['B', 'M', 'N', 'W'], ans: 3,
+            hint: 'كل عمود يمثل عدد الأخطاء في ذلك الحرف؛ اجمع أرقام عمود كل حرف في الخيارات (B, M, N, W).',
+            exp: '١) مجموع عمود B = 2 + 0 + 1 + 2 + 3 = 8.<br>٢) مجموع عمود M = 3 + 2 + 5 + 0 + 4 = 14.<br>٣) مجموع عمود N = 1 + 2 + 4 + 6 + 0 = 13.<br>٤) مجموع عمود W = 8 + 10 + 0 + 1 + 2 = 21، وهو الأكبر.' }
+        ]
+      },
+
+      // ==================== LEVEL 4: الخريجين (ص 259–269) ====================
+      {
+        id: 4, worldId: 2, num: '22', title: 'الخريجين', pages: 'ص 259–269',
+        questions: [
+          { cat: 'نسب مئوية', q: 'اشترت سارة 10 قطع حلوى بسعر ريالين للقطعة الواحدة، ثم حصلت على خصم 5% على السعر الإجمالي، فكم دفعت؟', opts: ['19', '20', '18', '17'], ans: 0,
+            hint: 'احسب السعر الإجمالي (10 × 2 = 20 ريالاً)، ثم احسب 5% منه (نصف الـ 10%) واطرحها.',
+            exp: '١) السعر الإجمالي قبل الخصم = 10 × 2 = 20 ريالاً.<br>٢) قيمة الخصم (5%): 10% من 20 = 2 ريال، إذن 5% = 1 ريال.<br>٣) المبلغ المدفوع = 20 - 1 = 19 ريالاً.' },
+          { cat: 'أعداد', q: 'أي الآتي ناتج ضرب مكعبي عددين متتاليين؟', opts: ['0', '27', '64', '125'], ans: 0,
+            hint: 'الصفر والواحد عددان صحيحان متتاليان! جرّب حساب مكعبيهما وضربهما.',
+            exp: `١) العددان الصحيحان المتتاليان هما 0 و 1.<br>٢) ناتج ضرب مكعبيهما = ${p(0, 3)} × ${p(1, 3)} = 0 × 1 = 0.` },
+          { cat: 'معادلات', q: 'إذا كان مثلا مجموع 3 أعداد متتالية = 18، ما العدد الأصغر؟', opts: ['5', '4', '3', '2'], ans: 3,
+            hint: 'كلمة "مثلا" تعني الضرب في 2، فاقسم 18 على 2 لتعرف مجموع الأعداد الثلاثة، ثم اقسم المجموع على 3 لإيجاد العدد الأوسط.',
+            exp: '١) مثلاً المجموع = 18 ← إذن مجموع الأعداد الثلاثة = 18 ÷ 2 = 9.<br>٢) العدد الأوسط = 9 ÷ 3 = 3.<br>٣) الأعداد المتتالية هي (2، 3، 4)، إذن العدد الأصغر = 2.' },
+          { cat: 'الزمن والحساب', q: 'ترك فهد سيارته في موقف المطار الساعة 2:05 مساءً وأخذها الساعة 7:45 مساءً، كم يدفع إذا كانت الساعة أو جزء من الساعة بريالين؟', opts: ['8', '10', '12', '14'], ans: 2,
+            hint: 'احسب المدة من 2:05 إلى 7:45، وبما أن "جزء الساعة" يُحسب كساعة كاملة، قرّب الساعات للأعلى واضرب في ريالين.',
+            exp: '١) المدة من 2:05 إلى 7:05 = 5 ساعات، ومن 7:05 إلى 7:45 = 40 دقيقة.<br>٢) لأن جزء الساعة يُحسب كساعة كاملة، تُحتسب الـ 40 دقيقة ساعة سادسة (6 ساعات).<br>٣) التكلفة = 6 × 2 = 12 ريالاً.' },
+          { cat: 'هندسة', q: 'إذا كان محيط مستطيل = 18 سم وطوله = 5 سم، أوجد عرضه', opts: ['3', '4', '5', '6'], ans: 1,
+            hint: 'نصف المحيط يساوي (الطول + العرض)؛ اقسم المحيط على 2 ثم اطرح الطول.',
+            exp: '١) نصف المحيط = الطول + العرض = 18 ÷ 2 = 9 سم.<br>٢) العرض = 9 - 5 = 4 سم.' },
+          { cat: 'مقارنات وأسس', type: 'compare', q: 'قارن بين القيمتين:', q1: '41', q2: `${p('(3 + 4)', 2)} - ${p('(2 - 4)', 3)}`, opts: CMP_OPTS, ans: 1,
+            hint: 'انتبه للإشارات: مكعب العدد السالب (-2)³ يبقى سالباً (-8)، وطرح السالب يتحول إلى جمع!',
+            exp: `١) القيمة الأولى = 41.<br>٢) القيمة الثانية = ${p(7, 2)} - ${p('(-2)', 3)} = 49 - (-8) = 49 + 8 = 57.<br>٣) بما أن 57 > 41، إذن القيمة الثانية أكبر.` },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'قارن بين:', q1: 'محيط خماسي منتظم طول ضلعه 1 سم', q2: 'محيط دائرة طول نصف قطرها 1 سم', opts: CMP_OPTS, ans: 1,
+            hint: 'محيط الخماسي = 5 × طول الضلع، ومحيط الدائرة = 2 × ط × نق (حيث ط ≈ 3.14).',
+            exp: '١) القيمة الأولى: محيط الخماسي = 5 × 1 = 5 سم.<br>٢) القيمة الثانية: محيط الدائرة = 2 × ط × 1 = 2 × 3.14 = 6.28 سم تقريباً.<br>٣) بما أن 6.28 > 5، إذن القيمة الثانية أكبر.' },
+          { cat: 'هندسة ومساحات', q: 'مربع طول ضلعه 4 سم ورؤوسه مراكز لـ 4 دوائر متطابقة، كم سم² مساحة المنطقة المظللة في الوسط؟',
+            visual: svgBox(`<defs><clipPath id="sqClip48"><rect x="85" y="25" width="130" height="130"/></clipPath></defs><rect x="85" y="25" width="130" height="130" fill="#0f172a"/><g clip-path="url(#sqClip48)"><circle cx="85" cy="25" r="65" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><circle cx="215" cy="25" r="65" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><circle cx="85" cy="155" r="65" fill="#fff" stroke="#1e293b" stroke-width="1.5"/><circle cx="215" cy="155" r="65" fill="#fff" stroke="#1e293b" stroke-width="1.5"/></g><rect x="85" y="25" width="130" height="130" fill="none" stroke="#1e293b" stroke-width="2.5"/>`, 300, 175),
+            opts: ['16 - ط', '16 - 4ط', '16 - 2ط', '16 + 4ط'], ans: 1,
+            hint: 'الأجزاء الأربعة البيضاء داخل المربع هي 4 أرباع دوائر، ومجموعها يعطي دائرة كاملة نصف قطرها نصف ضلع المربع (2 سم).',
+            exp: `١) مساحة المربع = 4 × 4 = 16 سم².<br>٢) الأجزاء غير المظللة تمثل 4 أرباع دائرة = دائرة كاملة نصف قطرها 2 سم.<br>٣) مساحة الدائرة = ط × ${p(2, 2)} = 4ط.<br>٤) مساحة المظلل = 16 - 4ط.` },
+          { cat: 'نسب وتناسب', q: 'ما نسبة الذين يخططون دائماً (40%) إلى الذين يخططون لأسبوع (25%)؟', opts: ['8 : 5', '5 : 8', '4 : 5', '5 : 4'], ans: 0,
+            hint: 'اكتب النسبة بالترتيب المذكور (دائماً : أسبوع) أي 40 : 25، ثم بسّط بقسمة الطرفين على 5.',
+            exp: '١) نسبة (يخططون دائماً) إلى (يخططون لأسبوع) = 40 : 25.<br>٢) نقسم الطرفين على 5 للتبسيط: (40 ÷ 5) : (25 ÷ 5) = 8 : 5.' },
+          { cat: 'جداول وبيانات', q: 'ما العام الذي قلّ عدد الخريجين فيه عن 3% من إجمالي الاحتياج في المهن؟',
+            visual: tbl(['العام', 'المهن الزراعية', 'المهن الصناعية', 'المهن الهندسية', 'إجمالي الاحتياج في هذه المهن', 'أعداد المتخرجين'], [['2010', '678', '2825', '3157', '6660', '666'], ['2011', '500', '3000', '3500', '7000', '350'], ['2012', '1000', '5000', '4000', '10000', '500'], ['2013', '900', '3100', '4500', '8500', '170'], ['2014', '1043', '3279', '5178', '9500', '1900']]),
+            opts: ['2011', '2012', '2013', '2014'], ans: 2,
+            hint: 'احسب 3% من إجمالي الاحتياج لكل عام (اضرب الاحتياج في 3 ثم اقسم على 100)، وقارن الناتج بعدد المتخرجين.',
+            exp: '١) في عام 2013: إجمالي الاحتياج = 8500.<br>٢) نحسب 3% من 8500 = 85 × 3 = 255.<br>٣) عدد المتخرجين الفعلي (170) أقل من 255 (ونسبته = 170 ÷ 8500 = 2%)، إذن عام 2013 هو الصحيح.' },
+          { cat: 'معادلات (الزعيم)', q: `أوجد أحد حلول المعادلة: 3${p('س', 2)} - 2س - 23 = 2${p('س', 2)} + 3س - 29`, opts: ['6', '5', '3', '1'], ans: 2,
+            hint: 'انقل جميع الحدود إلى الطرف الأيمن وبسّطها لتحصل على معادلة تربيعية من الدرجة الثانية، أو جرّب التعويض بالخيارات.',
+            exp: `١) ننقل حدود الطرف الأيسر إلى الطرف الأيمن بعكس الإشارة:<br>(3${p('س', 2)} - 2${p('س', 2)}) + (-2س - 3س) + (-23 + 29) = 0.<br>٢) تصبح المعادلة: ${p('س', 2)} - 5س + 6 = 0.<br>٣) بالتحليل إلى عاملين: (س - 3)(س - 2) = 0 ← إما س = 3 أو س = 2.<br>٤) القيمة الموجودة في الخيارات هي 3.` }
+        ]
+      },
+
+      // ==================== LEVEL 5: قدرة التوصيل (ص 475–485) ====================
+      {
+        id: 5, worldId: 3, num: '40', title: 'قدرة التوصيل', pages: 'ص 475–485',
+        questions: [
+          { cat: 'متوسط حسابي', q: 'ما متوسط القيم التالية: س، 2س، 3س؟', opts: ['س', '2س', '3س', '6س'], ans: 1,
+            hint: 'المتوسط الحسابي = مجموع القيم ÷ عددها (وعددها هنا 3 قيم).',
+            exp: '١) نجمع القيم الثلاث: س + 2س + 3س = 6س.<br>٢) نقسم المجموع على عددها (3): 6س ÷ 3 = 2س.' },
+          { cat: 'حركة وتناسب', q: 'تسابق مهند وخالد في مضمار دائري طوله 60 م يدوران حوله 6 دورات، وعندما يقطع مهند دورة واحدة يقطع خالد 40 م، فعند إنهاء مهند كل الدورات، كم عدد الدورات التي قطعها خالد؟', opts: ['3', '4', '5', '6'], ans: 1,
+            hint: 'في كل دورة لمهند يقطع خالد 40 م؛ اضرب 40 م × 6 دورات لتعرف المسافة الكلية لخالد، ثم اقسمها على طول المضمار (60 م).',
+            exp: '١) المسافة الكلية التي قطعها خالد = 6 دورات × 40 م = 240 متراً.<br>٢) عدد الدورات التي أتمّها خالد = 240 ÷ 60 = 4 دورات.' },
+          { cat: 'أعداد', q: 'أي الأعداد الآتية مجموعها زائد حاصل ضربها يساوي 12؟', opts: ['0، 1، 2', '1، 2، 3', '3، 4، 5', '0، 2، 3'], ans: 1,
+            hint: 'جرّب الخيارات بجمع الأعداد الثلاثة ثم ضربها وجمع الناتجين.',
+            exp: '١) نجرب الخيار (1، 2، 3):<br>٢) المجموع = 1 + 2 + 3 = 6.<br>٣) حاصل الضرب = 1 × 2 × 3 = 6.<br>٤) المجموع + حاصل الضرب = 6 + 6 = 12.' },
+          { cat: 'مسائل كلامية', q: 'يشتري شخص أربع أنواع من أزواج الأحذية، إذا كان كل نوع نصف الذي قبله وكان النوع الرابع 10 أزواج، كم عدد أزواج الأحذية؟', opts: ['150', '120', '80', '40'], ans: 0,
+            hint: 'ابدأ من النهاية (النوع الرابع = 10) وضاعف العدد في كل خطوة للخلف لتجد الأنواع الأربعة ثم اجمعها.',
+            exp: '١) النوع الرابع = 10 أزواج.<br>٢) النوع الثالث = ضعف الرابع = 20، والثاني = 40، والأول = 80.<br>٣) المجموع الكلي = 10 + 20 + 40 + 80 = 150 زوجاً.' },
+          { cat: 'مقارنات وأعداد', type: 'compare', q: 'قارن بين القيمتين:', q1: 'عدد عوامل العدد 60 الأولية', q2: 'عدد عوامل العدد 12', opts: CMP_OPTS, ans: 1,
+            hint: 'انتبه للفرق! الأولى تطلب العوامل "الأولية" فقط للـ 60، بينما الثانية تطلب "جميع" عوامل الـ 12 (أي قواسمه).',
+            exp: '١) القيمة الأولى: نحلل 60 لعوامله الأولية: 60 = 2 × 2 × 3 × 5، العوامل الأولية المختلفة هي {2، 3، 5} وعددها = 3.<br>٢) القيمة الثانية: جميع قواسم العدد 12 هي {1، 2، 3، 4، 6، 12} وعددها = 6.<br>٣) بما أن 6 > 3، إذن القيمة الثانية أكبر.' },
+          { cat: 'مقارنات جبرية', type: 'compare', q: 'قارن بين:', q1: `عدد حدود مفكوك ${p('(س - 100)', 2)}`, q2: `عدد حدود مفكوك ${p('(3 - س)', 2)}`, opts: CMP_OPTS, ans: 2,
+            hint: `مفكوك المربع الكامل ${p('(أ - ب)', 2)} يعطي دائماً ثلاثة حدود: ${p('أ', 2)} - 2أب + ${p('ب', 2)}.`,
+            exp: `١) القيمة الأولى: مفكوك ${p('(س - 100)', 2)} = ${p('س', 2)} - 200س + 10000 (3 حدود).<br>٢) القيمة الثانية: مفكوك ${p('(3 - س)', 2)} = 9 - 6س + ${p('س', 2)} (3 حدود).<br>٣) إذن القيمتان متساويتان.` },
+          { cat: 'هندسة', q: 'إذا كان المثلثان متطابقي الأضلاع، ما الفرق بين طول محيطهما؟',
+            visual: svgBox(`<polygon points="65,140 235,140 150,20" fill="none" stroke="#1e293b" stroke-width="2.5"/><polygon points="105,120 195,120 150,55" fill="#fef2f2" stroke="#7f1d1d" stroke-width="2"/><text x="150" y="114" font-size="14" font-weight="bold" fill="#7f1d1d" text-anchor="middle">4</text><text x="150" y="158" font-size="14" font-weight="bold" fill="#1e293b" text-anchor="middle">8</text>`, 300, 170),
+            opts: ['8', '12', '16', '24'], ans: 1,
+            hint: 'محيط المثلث متطابق الأضلاع = 3 × طول الضلع؛ احسب محيط الكبير ومحيط الصغير واطرحهما.',
+            exp: '١) محيط المثلث الكبير = 8 × 3 = 24.<br>٢) محيط المثلث الصغير = 4 × 3 = 12.<br>٣) الفرق بين المحيطين = 24 - 12 = 12.' },
+          { cat: 'هندسة ونسب', q: 'إذا كان هناك مربع صغير طول ضلعه 4 ومربع آخر كبير طول ضلعه 8، فأوجد نسبة مساحة المربع الكبير إلى مساحة المربع الصغير', opts: ['1 : 2', '4 : 1', '1 : 8', '1 : 16'], ans: 1,
+            hint: 'احسب مساحة كل مربع (الضلع × نفسه) ثم اكتب النسبة بالترتيب: الكبير : الصغير، وبسّطها.',
+            exp: '١) مساحة المربع الكبير = 8 × 8 = 64.<br>٢) مساحة المربع الصغير = 4 × 4 = 16.<br>٣) النسبة (الكبير : الصغير) = 64 : 16، وبالقسمة على 16 تصبح 4 : 1.' },
+          { cat: 'رسوم بيانية', q: 'الرسم البياني يبين تكلفة وقدرة توصيل بعض المواد للكهرباء، ما المادة الأفضل للاستعمال في الأوقات اليومية؟',
+            visual: svgBox(`
+              ${[0,10,20,30,40,50,60,70,80].map(v => { const y = 142 - v * 1.45; return `<line x1="42" y1="${y}" x2="245" y2="${y}" stroke="${v===0?'#1e293b':'#cbd5e1'}" stroke-width="${v===0?1.8:1}"/><text x="36" y="${y+3}" font-size="8.5" fill="#334155" text-anchor="end">${v}%</text>`; }).join('')}
+              <line x1="42" y1="18" x2="42" y2="142" stroke="#1e293b" stroke-width="1.8"/>
+              <rect x="52" y="${142-45*1.45}" width="13" height="${45*1.45}" fill="#f59e0b"/><rect x="67" y="${142-35*1.45}" width="13" height="${35*1.45}" fill="#991b1b"/><text x="66" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">فضة</text>
+              <rect x="102" y="${142-25*1.45}" width="13" height="${25*1.45}" fill="#f59e0b"/><rect x="117" y="${142-25*1.45}" width="13" height="${25*1.45}" fill="#991b1b"/><text x="116" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">ماء ملحي</text>
+              <rect x="152" y="${142-80*1.45}" width="13" height="${80*1.45}" fill="#f59e0b"/><rect x="167" y="${142-10*1.45}" width="13" height="${10*1.45}" fill="#991b1b"/><text x="166" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">نحاس</text>
+              <rect x="202" y="${142-80*1.45}" width="13" height="${80*1.45}" fill="#f59e0b"/><rect x="217" y="${142-80*1.45}" width="13" height="${80*1.45}" fill="#991b1b"/><text x="216" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">ذهب</text>
+              <rect x="256" y="62" width="12" height="10" rx="2" fill="#f59e0b"/><text x="272" y="70" font-size="9" font-weight="bold">قدرة التوصيل</text>
+              <rect x="256" y="80" width="12" height="10" rx="2" fill="#991b1b"/><text x="272" y="88" font-size="9" font-weight="bold">التكلفة</text>
+            `, 335, 168),
+            opts: ['ذهب', 'نحاس', 'ماء ملحي', 'فضة'], ans: 1,
+            hint: 'الأفضل للاستعمال اليومي هو المادة التي تجمع بين أعلى قدرة توصيل (العمود الذهبي طويل) وأقل تكلفة (العمود الأحمر قصير).',
+            exp: '١) الذهب توصيله عالٍ لكن تكلفته عالية جداً.<br>٢) النحاس توصيله عالٍ جداً (مساوٍ للذهب) وفي الوقت نفسه تكلفته منخفضة جداً، لذلك هو الأفضل.' },
+          { cat: 'رسوم بيانية', q: 'من نفس الرسم البياني لتكلفة وقدرة التوصيل، كم تبلغ قدرة توصيل الماء الملحي تقريباً؟', visual: svgBox(`
+              ${[0,10,20,30,40,50,60,70,80].map(v => { const y = 142 - v * 1.45; return `<line x1="42" y1="${y}" x2="245" y2="${y}" stroke="${v===0?'#1e293b':'#cbd5e1'}" stroke-width="${v===0?1.8:1}"/><text x="36" y="${y+3}" font-size="8.5" fill="#334155" text-anchor="end">${v}%</text>`; }).join('')}
+              <line x1="42" y1="18" x2="42" y2="142" stroke="#1e293b" stroke-width="1.8"/>
+              <rect x="52" y="${142-45*1.45}" width="13" height="${45*1.45}" fill="#f59e0b"/><rect x="67" y="${142-35*1.45}" width="13" height="${35*1.45}" fill="#991b1b"/><text x="66" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">فضة</text>
+              <rect x="102" y="${142-25*1.45}" width="13" height="${25*1.45}" fill="#f59e0b"/><rect x="117" y="${142-25*1.45}" width="13" height="${25*1.45}" fill="#991b1b"/><text x="116" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">ماء ملحي</text>
+              <rect x="152" y="${142-80*1.45}" width="13" height="${80*1.45}" fill="#f59e0b"/><rect x="167" y="${142-10*1.45}" width="13" height="${10*1.45}" fill="#991b1b"/><text x="166" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">نحاس</text>
+              <rect x="202" y="${142-80*1.45}" width="13" height="${80*1.45}" fill="#f59e0b"/><rect x="217" y="${142-80*1.45}" width="13" height="${80*1.45}" fill="#991b1b"/><text x="216" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">ذهب</text>
+              <rect x="256" y="62" width="12" height="10" rx="2" fill="#f59e0b"/><text x="272" y="70" font-size="9" font-weight="bold">قدرة التوصيل</text>
+              <rect x="256" y="80" width="12" height="10" rx="2" fill="#991b1b"/><text x="272" y="88" font-size="9" font-weight="bold">التكلفة</text>
+            `, 335, 168), opts: ['15%', '25%', '50%', '75%'], ans: 1,
+            hint: 'قارن ارتفاع عمود الماء الملحي بارتفاع عمود النحاس (الذي يمثل القيمة العظمى).',
+            exp: '١) نلاحظ أن عمود قدرة توصيل الماء الملحي يصل تقريباً إلى ربع ارتفاع العمود الأعلى.<br>٢) إذن النسبة التقريبية هي 25%.' },
+          { cat: 'متباينات (الزعيم)', q: 'كم عدد الحلول الممكنة للمتباينة التالية: س - 2 > س + 5؟', opts: ['0', '1', '2', '∞'], ans: 0,
+            hint: 'اطرح س من طرفي المتباينة، وانظر هل العبارة الناتجة صحيحة أم مستحيلة منطقياً؟',
+            exp: '١) بطرح (س) من طرفي المتباينة: س - س - 2 > س - س + 5.<br>٢) ينتج: -2 > 5، وهذه عبارة مستحيلة لأن -2 أصغر من 5.<br>٣) إذن لا يوجد أي عدد يحقق المتباينة، وعدد الحلول = 0.' }
+        ]
+      },
+
+      // ==================== LEVEL 6: الملاهي (ص 571–581) ====================
+      {
+        id: 6, worldId: 3, num: '48', title: 'الملاهي', pages: 'ص 571–581',
+        questions: [
+          { cat: 'تناسب طردي', q: 'شخص يقطع 120 كلم في 4 ساعات، فكم كيلومتراً يقطع في 6 ساعات؟', opts: ['120', '140', '180', '220'], ans: 2,
+            hint: 'احسب المسافة في الساعة الواحدة (120 ÷ 4)، ثم اضربها في 6 ساعات.',
+            exp: '١) ما يقطعه في الساعة الواحدة = 120 ÷ 4 = 30 كلم.<br>٢) ما يقطعه في 6 ساعات = 30 × 6 = 180 كلم.' },
+          { cat: 'متتابعات', q: 'أوجد الحد الخامس في المتتابعة: 5، 11، 23، 47، ...', opts: ['94', '95', '96', '97'], ans: 1,
+            hint: 'القاعدة من كل حد للتالي هي: (اضرب الحد في 2 ثم أضف 1)، مثل: 5 × 2 + 1 = 11.',
+            exp: '١) نتحقق من القاعدة: 5 × 2 + 1 = 11، و 11 × 2 + 1 = 23، و 23 × 2 + 1 = 47.<br>٢) الحد الخامس = (47 × 2) + 1 = 94 + 1 = 95.' },
+          { cat: 'حساب', q: 'شخص يحفظ 3 أجزاء كل يوم، في كم يوم يختم 30 جزءاً؟', opts: ['25', '20', '15', '10'], ans: 3,
+            hint: 'اقسم عدد الأجزاء الكلي (30) على مقدار الحفظ اليومي (3).',
+            exp: 'عدد الأيام = 30 ÷ 3 = 10 أيام.' },
+          { cat: 'نسب مئوية', q: 'شخص معه 10000 ريال، اشترى لعبة بقيمة 20% مما معه، وكمبيوتر بقيمة 10%، وآلة بقيمة 15%، كم قيمة المبالغ التي دفعها؟', opts: ['4000', '4500', '4450', '4330'], ans: 1,
+            hint: 'بما أن جميع النسب مأخوذة من المبلغ الأصلي (10000)، اجمع النسب أولاً ثم اضربها في 10000.',
+            exp: `١) مجموع النسب المدفوعة = 20% + 10% + 15% = 45%.<br>٢) المبلغ المدفوع = ${f(45, 100)} × 10000 = 45 × 100 = 4500 ريال.` },
+          { cat: 'مقارنات وأسس', type: 'compare', q: 'قارن بين القيمتين:', q1: `${p('(-5)', 2)} - 5`, q2: `${p('(5)', 2)} + 5`, opts: CMP_OPTS, ans: 1,
+            hint: 'الأس الزوجي (2) يلغي الإشارة السالبة: (-5)² = 25 بالموجب، ثم احسب كل قيمة.',
+            exp: `١) القيمة الأولى = ${p('(-5)', 2)} - 5 = 25 - 5 = 20.<br>٢) القيمة الثانية = ${p('(5)', 2)} + 5 = 25 + 5 = 30.<br>٣) بما أن 30 > 20، إذن القيمة الثانية أكبر.` },
+          { cat: 'مقارنات', type: 'compare', q: 'قارن بين:', q1: '-3 - |-3|', q2: '3 - |-3|', opts: CMP_OPTS, ans: 1,
+            hint: 'القيمة المطلقة تُخرج العدد موجباً دائماً: |-3| = 3، ثم انتبه لإشارة الطرح قبلها.',
+            exp: '١) القيمة المطلقة |-3| = 3.<br>٢) القيمة الأولى = -3 - 3 = -6.<br>٣) القيمة الثانية = 3 - 3 = 0.<br>٤) بما أن 0 > -6، إذن القيمة الثانية أكبر.' },
+          { cat: 'إحداثيات', q: 'النقطة (3، 3) كم تصبح عند إزاحة نقطتين لليمين ونقطتين للأعلى؟', opts: ['(5، 5)', '(1، 5)', '(5، 1)', '(1، 1)'], ans: 0,
+            hint: 'الإزاحة لليمين تعني زيادة الإحداثي السيني (+2)، وللأعلى تعني زيادة الإحداثي الصادي (+2).',
+            exp: '١) الإحداثي السيني الجديد = 3 + 2 = 5.<br>٢) الإحداثي الصادي الجديد = 3 + 2 = 5.<br>٣) إذن النقطة الجديدة هي (5، 5).' },
+          { cat: 'هندسة', q: 'في الشكل المجاور دائرة نصف قطرها يساوي 6، أوجد قيمة س',
+            visual: svgBox(`<circle cx="170" cy="85" r="55" fill="none" stroke="#1e293b" stroke-width="2.5"/><polygon points="55,115 170,115 170,30" fill="#fef2f2" fill-opacity="0.5" stroke="#7f1d1d" stroke-width="2.5"/><rect x="158" y="103" width="12" height="12" fill="none" stroke="#1e293b" stroke-width="2"/><text x="105" y="65" font-size="13" font-weight="bold">10</text><text x="85" y="132" font-size="13" font-weight="bold" fill="#b45309">س</text><text x="142" y="132" font-size="13" font-weight="bold">6</text>`, 280, 165),
+            opts: ['2', '4', '8', '10'], ans: 0,
+            hint: 'الضلع الرأسي للمثلث القائم هو نصف قطر الدائرة (= 6)، والوتر = 10؛ أوجد القاعدة الكلية بفيثاغورس ثم اطرح 6.',
+            exp: '١) ارتفاع المثلث القائم = نصف القطر = 6، والوتر = 10.<br>٢) من مثلث فيثاغورس المشهور (6، 8، 10): طول القاعدة الكلية = 8.<br>٣) القاعدة مكونة من (6 + س) = 8 ← إذن س = 8 - 6 = 2.' },
+          { cat: 'رسوم بيانية', q: 'الرسم البياني يبين درجات أحمد في المواد، أوجد معدل أحمد في الأحياء والكيمياء والفيزياء',
+            visual: svgBox(`
+              ${[10,20,30,40,50,60,70,80,90,100].map(v => { const y = 142 - v * 1.18; return `<line x1="34" y1="${y}" x2="40" y2="${y}" stroke="#1e293b" stroke-width="1.2"/><text x="30" y="${y+3}" font-size="8" fill="#334155" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="37" y1="16" x2="37" y2="142" stroke="#1e293b" stroke-width="1.8"/><line x1="37" y1="142" x2="310" y2="142" stroke="#1e293b" stroke-width="1.8"/>
+              ${[['تفسير',85],['كيمياء',90],['أحياء',80],['فيزياء',70],['رياضيات',95],['توحيد',100],['فقه',95]].map(([lbl,val],i) => {
+                const x = 48 + i * 37;
+                const h = val * 1.18;
+                const y = 142 - h;
+                return `<rect x="${x}" y="${y}" width="22" height="${h}" fill="#b91c1c"/><text x="${x+11}" y="${y-4}" font-size="9" font-weight="bold" fill="#1e293b" text-anchor="middle">${val}</text><text x="${x+11}" y="155" font-size="8.5" font-weight="bold" text-anchor="middle">${lbl}</text>`;
+              }).join('')}
+            `, 320, 166),
+            opts: ['80', '75', '70', '94'], ans: 0,
+            hint: 'استخرج درجات المواد الثلاث المطلوبة فقط (الأحياء 80، الكيمياء 90، الفيزياء 70)، اجمعها واقسم على 3.',
+            exp: '١) نجمع درجات المواد الثلاث: 80 + 90 + 70 = 240.<br>٢) المعدل = المجموع ÷ عدد المواد = 240 ÷ 3 = 80.' },
+          { cat: 'إحصاء', q: 'من نفس الرسم البياني لدرجات أحمد، أوجد وسيط جميع المواد', visual: svgBox(`
+              ${[10,20,30,40,50,60,70,80,90,100].map(v => { const y = 142 - v * 1.18; return `<line x1="34" y1="${y}" x2="40" y2="${y}" stroke="#1e293b" stroke-width="1.2"/><text x="30" y="${y+3}" font-size="8" fill="#334155" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="37" y1="16" x2="37" y2="142" stroke="#1e293b" stroke-width="1.8"/><line x1="37" y1="142" x2="310" y2="142" stroke="#1e293b" stroke-width="1.8"/>
+              ${[['تفسير',85],['كيمياء',90],['أحياء',80],['فيزياء',70],['رياضيات',95],['توحيد',100],['فقه',95]].map(([lbl,val],i) => {
+                const x = 48 + i * 37;
+                const h = val * 1.18;
+                const y = 142 - h;
+                return `<rect x="${x}" y="${y}" width="22" height="${h}" fill="#b91c1c"/><text x="${x+11}" y="${y-4}" font-size="9" font-weight="bold" fill="#1e293b" text-anchor="middle">${val}</text><text x="${x+11}" y="155" font-size="8.5" font-weight="bold" text-anchor="middle">${lbl}</text>`;
+              }).join('')}
+            `, 320, 166), opts: ['90', '94', '85', '64'], ans: 0,
+            hint: 'الوسيط هو القيمة التي تتوسط البيانات بعد ترتيبها تصاعدياً أو تنازلياً (هنا 7 قيم، فالوسيط هو القيمة الرابعة).',
+            exp: '١) نرتب الدرجات السبع تصاعدياً: 70، 80، 85، 90، 95، 95، 100.<br>٢) القيمة التي تقع في المنتصف تماماً (الترتيب الرابع) هي 90.' },
+          { cat: 'جبر (الزعيم)', q: 'ذهب أحمد إلى أحد الملاهي، وكانت تكلفة تذكرة الدخول 35 ريالاً بالإضافة إلى 15 ريالاً لكل لعبة. إذا دفع أحمد (س) ريالاً إجمالاً، فكم لعبة لعب؟', opts: [f('س - 35', 15), f('س + 35', 15), `${f('س', 15)} - 35`, `${f('س', 15)} + 35`], ans: 0,
+            hint: 'اطرح أولاً قيمة التذكرة الثابتة (35 ريالاً) من المبلغ الكلي (س)، ثم اقسم الباقي على تكلفة اللعبة الواحدة (15).',
+            exp: `١) المبلغ الذي دفعه أحمد للألعاب فقط = المبلغ الكلي - التذكرة = س - 35.<br>٢) نقسم المبلغ المتبقي على سعر اللعبة الواحدة (15): عدد الألعاب = ${f('س - 35', 15)}.` }
+        ]
+      },
+
+      // ==================== LEVEL 7: المدخنين (ص 907–917) ====================
+      {
+        id: 7, worldId: 4, num: '76', title: 'المدخنين', pages: 'ص 907–917',
+        questions: [
+          { cat: 'أسس وكسور', q: `احسب قيمة: ${f(1, p(3, 5))} + ${f(1, p(3, 5))} + ${f(1, p(3, 5))}`, opts: [f(1, p(3, 5)), f(1, p(3, 4)), f(1, p(3, 6)), f(1, p(3, 9))], ans: 1,
+            hint: 'جمع نفس المقدار 3 مرات يعني ضربه في 3؛ ثم اختصر 3 في البسط مع واحدة من أس المقام (نطرح الأسس عند القسمة).',
+            exp: `١) جمع الكسر المتكرر 3 مرات = 3 × ${f(1, p(3, 5))} = ${f(3, p(3, 5))}.<br>٢) عند قسمة الأساسات المتشابهة نطرح الأسس: ${f(p(3, 1), p(3, 5))} = ${f(1, p(3, '5 - 1'))} = ${f(1, p(3, 4))}.` },
+          { cat: 'كسور', q: `خزان مملوء إلى ${f(1, 3)} وإذا أضفنا 10 لتر أصبح مملوءاً إلى النصف، كم سعة الخزان؟`, opts: ['30', '45', '50', '60'], ans: 3,
+            hint: `احسب الفرق بين الكسرين (${f(1, 2)} - ${f(1, 3)}) بتوحيد المقامات؛ هذا الكسر يعادل 10 لتر، ثم اضرب في مقلوبه.`,
+            exp: `١) الزيادة في الخزان = ${f(1, 2)} - ${f(1, 3)} = ${f(3, 6)} - ${f(2, 6)} = ${f(1, 6)} الخزان.<br>٢) إذن سدس الخزان (${f(1, 6)}) = 10 لتر.<br>٣) سعة الخزان الكلية = 10 × 6 = 60 لتراً.` },
+          { cat: 'نسب مئوية', q: 'بائع أراد وضع خصم خُمس (20%) على أحد المنتجات، إذا أراد إرجاع المنتج إلى سعره الأصلي، فكم نسبة الزيادة؟', opts: ['خمس', 'ربع', 'سدس', 'ثلث'], ans: 1,
+            hint: 'افترض أن السعر الأصلي 100 ريال: بعد خصم 20% يصبح 80 ريالاً؛ للعودة إلى 100 نحتاج زيادة 20 على الـ 80.',
+            exp: `١) نفرض السعر الأصلي = 100 ريال.<br>٢) بعد خصم الخُمس (20 ريالاً) يصبح السعر = 80 ريالاً.<br>٣) للعودة من 80 إلى 100 نحتاج زيادة مقدارها 20 ريالاً.<br>٤) نسبة الزيادة = ${f(20, 80)} = ${f(1, 4)} (أي الربع).` },
+          { cat: 'نسب مركبة', q: 'سلعة زاد سعرها 50%، ثم خُفضت 25%، فما نسبة السعر الجديد بالنسبة للسعر الأصلي؟', opts: ['75%', '112.5%', '87.5%', '125%'], ans: 1,
+            hint: 'افترض السعر الأصلي = 100: بعد زيادة 50% يصبح 150، ثم احسب خصم 25% (ربع الـ 150) واطرحه.',
+            exp: `١) نفرض السعر الأصلي = 100.<br>٢) بعد زيادة 50%: يصبح السعر = 100 + 50 = 150.<br>٣) بعد تخفيض 25% (أي الربع): مقدار الخصم = ${f(1, 4)} × 150 = 37.5.<br>٤) السعر الجديد = 150 - 37.5 = 112.5، أي 112.5% من السعر الأصلي.` },
+          { cat: 'مقارنات', type: 'compare', q: 'هناك عرضان من شركتين، قارن بينهما:', q1: 'العرض الأول: مقدم 1000 ريال وتقسيط 300 ريال شهرياً', q2: 'العرض الثاني: مقدم 1600 ريال وتقسيط 200 ريال شهرياً', opts: CMP_OPTS, ans: 3,
+            hint: 'اسأل نفسك: هل ذُكر عدد أشهر التقسيط في السؤال؟ ماذا يحدث لو كانت المدة شهراً واحداً مقابل 12 شهراً؟',
+            exp: '١) لو كانت المدة شهراً واحداً: الأول = 1300 والثاني = 1800 (الثاني أكبر).<br>٢) لو كانت المدة 10 أشهر: الأول = 4000 والثاني = 3600 (الأول أكبر).<br>٣) بما أن عدد الأشهر غير معلوم وتختلف النتيجة باختلافه، إذن المعطيات غير كافية.' },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'في الشكلين التاليين، قارن بين:', q1: 'س', q2: 'ص',
+            visual: svgBox(`<line x1="20" y1="115" x2="145" y2="115" stroke="#1e293b" stroke-width="2.5"/><line x1="82" y1="115" x2="82" y2="40" stroke="#1e293b" stroke-width="2"/><line x1="82" y1="115" x2="35" y2="60" stroke="#1e293b" stroke-width="2"/><line x1="82" y1="115" x2="128" y2="60" stroke="#1e293b" stroke-width="2"/><text x="64" y="80" font-size="11" font-weight="bold" fill="#7f1d1d">60°</text><text x="88" y="80" font-size="11" font-weight="bold" fill="#7f1d1d">30°</text><text x="38" y="108" font-size="12" font-weight="bold" fill="#b45309">س</text>
+              <line x1="165" y1="115" x2="290" y2="115" stroke="#1e293b" stroke-width="2.5"/><line x1="227" y1="115" x2="227" y2="40" stroke="#1e293b" stroke-width="2"/><line x1="227" y1="115" x2="180" y2="60" stroke="#1e293b" stroke-width="2"/><line x1="227" y1="115" x2="273" y2="60" stroke="#1e293b" stroke-width="2"/><text x="208" y="80" font-size="11" font-weight="bold" fill="#7f1d1d">45°</text><text x="233" y="80" font-size="11" font-weight="bold" fill="#7f1d1d">45°</text><text x="260" y="108" font-size="12" font-weight="bold" fill="#b45309">ص</text>`, 310, 145),
+            opts: CMP_OPTS, ans: 3,
+            hint: 'في كل شكل توجد زاوية أخرى غير معطاة على الخط المستقيم (ولا توجد علامات تعامد أو تطابق تحددها).',
+            exp: '١) مجموع الزوايا على الخط المستقيم = 180°.<br>٢) في كلا الشكلين يوجد 90° معلومة في الوسط، لكن تتبقى زاويتان مجهولتان على الطرفين دون معطيات إضافية تحدد نصيب س أو ص.<br>٣) إذن المعطيات غير كافية.' },
+          { cat: 'هندسة', q: 'إذا كان هناك وتران في دائرة، الزاوية بينهما قائمة وطول الوتر الأول 6 سم والآخر 8 سم، فأوجد طول نصف قطر هذه الدائرة', opts: ['5', '6', '8', '10'], ans: 0,
+            hint: 'الزاوية المحيطية القائمة (90°) تقابل دائماً قطر الدائرة! أوجد طول القطر بنظرية فيثاغورس ثم اقسمه على 2.',
+            exp: `١) الوتران يشكلان زاوية محيطية قائمة (90°)، لذا فالضلع المقابل لهما هو قطر الدائرة.<br>٢) من مثلث فيثاغورس المشهور (6، 8، 10): القطر = ${rt(`${p(6, 2)} + ${p(8, 2)}`)} = 10 سم.<br>٣) نصف القطر = 10 ÷ 2 = 5 سم.` },
+          { cat: 'هندسة ومحيط', q: 'إذا كان بعدي المستطيلين 4 سم، 2 سم، أوجد محيط الشكل المجاور',
+            visual: svgBox(`<rect x="85" y="30" width="130" height="38" fill="#fef2f2" stroke="#1e293b" stroke-width="2.5"/><rect x="131" y="68" width="38" height="90" fill="#fef2f2" stroke="#1e293b" stroke-width="2.5"/><line x1="131" y1="68" x2="169" y2="68" stroke="#fef2f2" stroke-width="3"/><line x1="131" y1="68" x2="169" y2="68" stroke="#94a3b8" stroke-width="1.5" stroke-dasharray="3,3"/>`, 300, 175),
+            opts: ['16', '18', '20', '24'], ans: 2,
+            hint: 'المحيط هو الإطار الخارجي فقط! احسب مجموع محيطي المستطيلين (12 + 12) ثم اطرح الضلع الداخلي المشترك (2 سم) مرتين.',
+            exp: '١) محيط المستطيل الواحد = 2 × (4 + 2) = 12 سم.<br>٢) مجموع محيطي المستطيلين = 12 + 12 = 24 سم.<br>٣) الضلع المشترك (طوله 2 سم) يقع داخل الشكل فيُحذف من المستطيلين (2 + 2 = 4 سم).<br>٤) محيط الشكل = 24 - 4 = 20 سم.' },
+          { cat: 'رسوم بيانية', q: 'من الرسم الخطي التالي، ما متوسط الربع الثاني تقريباً؟',
+            visual: svgBox(`
+              ${[0,5,10,15,20,25,30,35,40,45,50].map(v => { const y = 145 - v * 2.5; return `<line x1="36" y1="${y}" x2="300" y2="${y}" stroke="${v===0?'#1e293b':'#cbd5e1'}" stroke-width="${v===0?1.8:0.8}"/><text x="31" y="${y+3}" font-size="8" fill="#334155" text-anchor="end">${v}</text>`; }).join('')}
+              ${Array.from({length:25},(_,i)=>{ const x = 36 + i*11; const bold = (i===0||i===6||i===12||i===18||i===24); return `<line x1="${x}" y1="20" x2="${x}" y2="145" stroke="${bold?'#1e293b':'#cbd5e1'}" stroke-width="${bold?1.6:0.8}"/>`; }).join('')}
+              <polyline points="${[30,25,35,20,30,40,35,30,45,40,50,20,30,35,25,45,35,40,35,40,25,35,20,35,30].map((v,i)=>`${36+i*11},${145-v*2.5}`).join(' ')}" fill="none" stroke="#b91c1c" stroke-width="1.8"/>
+              ${[30,25,35,20,30,40,35,30,45,40,50,20,30,35,25,45,35,40,35,40,25,35,20,35,30].map((v,i)=>`<circle cx="${36+i*11}" cy="${145-v*2.5}" r="2.2" fill="#b91c1c"/>`).join('')}
+              <text x="69" y="160" font-size="9.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">الربع الأول</text>
+              <text x="135" y="160" font-size="9.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">الربع الثاني</text>
+              <text x="201" y="160" font-size="9.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">الربع الثالث</text>
+              <text x="267" y="160" font-size="9.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">الربع الرابع</text>
+            `, 315, 172),
+            opts: ['25', '30', '35', '37'], ans: 3,
+            hint: 'تقع نقاط الربع الثاني بين 30 و45 تقريباً، لذا فمتوسطها يزيد قليلاً عن 35.',
+            exp: '١) نحدد قيم النقاط الواقعة في الربع الثاني من الرسم.<br>٢) بحساب مجموع هذه القيم وقسمتها على عددها يكون المتوسط التقريبي = 37.' },
+          { cat: 'جداول', q: 'ما عدد المقلعين عن التدخين في شهر شوال (س) إذا علمت أن مجموع المقلعين 4824؟',
+            visual: tbl(['الشهر', 'محرم–ربيع2', 'جمادى1–رجب', 'شعبان–رمضان', 'شوال', 'ذو القعدة–الحجة', 'المجموع'], [['المقلعين', '1945', '1270', '630', 'س', '575', '4824']]),
+            opts: ['202', '303', '404', '505'], ans: 2,
+            hint: 'اجمع أرقام الأشهر المعلومة (أو اجمع خانات الآحاد فقط بسرعة: 5+0+0+5 = 10، فما الرقم الذي إذا أضفته أعطى آحاد 4؟).',
+            exp: '١) نجمع أعداد المقلعين في الفترات المعلومة: 1945 + 1270 + 630 + 575 = 4420.<br>٢) نطرح المجموع من العدد الكلي: س = 4824 - 4420 = 404.' },
+          { cat: 'أسس (الزعيم)', q: `إذا كان ${p(4, 'س')} = 1024، أوجد قيمة س`, opts: ['3', '4', '5', '7'], ans: 2,
+            hint: `تذكّر أن ${p(2, 10)} = 1024، وبما أن 4 = ${p(2, 2)} فاقسم الأس على 2، أو اضرب 4 في نفسها حتى تصل إلى 1024.`,
+            exp: `١) نعلم أن ${p(4, 1)} = 4، ${p(4, 2)} = 16، ${p(4, 3)} = 64، ${p(4, 4)} = 256، ${p(4, 5)} = 1024.<br>٢) إذن س = 5.` }
+        ]
+      },
+
+      // ==================== LEVEL 8: الحاصلين على جيد جداً (ص 979–989) ====================
+      {
+        id: 8, worldId: 4, num: '82', title: 'الحاصلين على جيد جداً', pages: 'ص 979–989',
+        questions: [
+          { cat: 'نسب مئوية', q: 'كتاب سعره 100 ريال، زاد 10% ثم نقص 10%، ما الفرق بين سعره الحالي وسعره الأصلي؟', opts: ['0', '1', '2', '11'], ans: 1,
+            hint: 'انتبه: الزيادة الأولى من 100، لكن النقصان الثاني 10% يُحسب من السعر الجديد (110) وليس من 100!',
+            exp: '١) السعر الأصلي = 100 ريال.<br>٢) بعد زيادة 10% (10 ريالات): يصبح السعر = 110 ريالات.<br>٣) بعد نقصان 10% من 110 (أي 11 ريالاً): يصبح السعر الحالي = 110 - 11 = 99 ريالاً.<br>٤) الفرق عن السعر الأصلي = 100 - 99 = 1 ريال.' },
+          { cat: 'متوسط حسابي', q: 'طالب متوسط درجاته في خمس اختبارات 45، زاده المعلم 10 درجات لمشاركته، كم أصبح متوسط درجاته الجديد؟', opts: ['46', '47', '50', '55'], ans: 1,
+            hint: 'الزيادة الكلية (10 درجات) تتوزع بالتساوي على الـ 5 اختبارات، فكم يزيد المتوسط؟',
+            exp: '١) نصيب كل اختبار من الزيادة = 10 ÷ 5 = 2 درجة.<br>٢) المتوسط الجديد = المتوسط القديم + الزيادة = 45 + 2 = 47.' },
+          { cat: 'متوسط حسابي', q: 'إذا كان ن عدد طبيعي، أوجد متوسط: ن، ن + 2، ن + 10', opts: ['3ن + 4', '3ن + 12', 'ن + 5', 'ن + 4'], ans: 3,
+            hint: 'اجمع المقادير الثلاثة معاً ثم اقسم الناتج على عددها (3).',
+            exp: `١) مجموع القيم الثلاث = ن + (ن + 2) + (ن + 10) = 3ن + 12.<br>٢) المتوسط = ${f('3ن + 12', 3)} = ن + 4.` },
+          { cat: 'أسس وعشري', q: `احسب قيمة: ${p('(0.2)', 4)}`, opts: ['1.6', '0.16', '0.016', '0.0016'], ans: 3,
+            hint: `اضرب العدد دون فواصل (${p(2, 4)} = 16)، ثم ضع الفاصلة العشرية بعد 4 خانات (خانة واحدة × الأس 4).`,
+            exp: `١) نرفع العدد 2 للأس 4: ${p(2, 4)} = 2 × 2 × 2 × 2 = 16.<br>٢) في (0.2) توجد خانة عشرية واحدة، ومع الأس 4 تصبح 4 خانات عشرية.<br>٣) إذن الناتج = 0.0016.` },
+          { cat: 'مقارنات وأسس', type: 'compare', q: 'قارن بين القيمتين:', q1: `${p('(0.25)', 3)} - ${p('(0.25)', 4)}`, q2: `${p('(0.25)', 4)} - ${p('(0.25)', 3)}`, opts: CMP_OPTS, ans: 0,
+            hint: `الكسر الأصغر من 1 (مثل 0.25 = ${f(1, 4)}) كلما زاد أسه قلّت قيمته! إذن أيهما موجب وأيهما سالب؟`,
+            exp: `١) لأن 0.25 أصغر من 1، فإن ${p('(0.25)', 3)} أكبر من ${p('(0.25)', 4)}.<br>٢) القيمة الأولى = (الأكبر - الأصغر) = عدد موجب.<br>٣) القيمة الثانية = (الأصغر - الأكبر) = عدد سالب.<br>٤) الموجب أكبر دائماً من السالب، إذن القيمة الأولى أكبر.` },
+          { cat: 'هندسة ومجسمات', q: 'مكعب طول حرفه 2س، كم تكون مساحة أوجهه الخارجية؟', opts: [`8${p('س', 2)}`, `16${p('س', 2)}`, `24${p('س', 2)}`, `48${p('س', 2)}`], ans: 2,
+            hint: 'للمكعب 6 أوجه مربعة متطابقة؛ احسب مساحة الوجه الواحد (2س × 2س) ثم اضرب في 6.',
+            exp: `١) مساحة الوجه الواحد (المربع) = 2س × 2س = 4${p('س', 2)}.<br>٢) المساحة الكلية للأوجه الستة = 6 × 4${p('س', 2)} = 24${p('س', 2)}.` },
+          { cat: 'هندسة', q: 'أوجد مساحة المربع المحيط بالدائرة المجاورة',
+            visual: svgBox(`<rect x="90" y="25" width="120" height="120" fill="#fef2f2" stroke="#1e293b" stroke-width="2.5"/><circle cx="150" cy="85" r="60" fill="#fff" stroke="#1e293b" stroke-width="2"/><circle cx="150" cy="85" r="3.5" fill="#1e293b"/><line x1="150" y1="85" x2="150" y2="145" stroke="#7f1d1d" stroke-width="2"/><text x="128" y="122" font-size="13" font-weight="bold" fill="#7f1d1d">4 سم</text>`, 300, 165),
+            opts: ['16', '32', '48', '64'], ans: 3,
+            hint: 'طول ضلع المربع المحيط بالدائرة يساوي قطر الدائرة الكامل (ضعف نصف القطر).',
+            exp: '١) نصف قطر الدائرة = 4 سم، إذن القطر الكامل = 4 × 2 = 8 سم.<br>٢) طول ضلع المربع = قطر الدائرة = 8 سم.<br>٣) مساحة المربع = 8 × 8 = 64 سم².' },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'في الشكل التالي م مركز دائرة نصف قطرها 2 سم، قارن بين:', q1: 'ط', q2: 'مساحة المظلل',
+            visual: svgBox(`<circle cx="150" cy="80" r="55" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><path d="M 150 80 L 95 80 A 55 55 0 0 1 150 25 Z" fill="#991b1b" stroke="#1e293b" stroke-width="2"/><rect x="138" y="68" width="12" height="12" fill="none" stroke="#1e293b" stroke-width="2"/><text x="160" y="88" font-size="13" font-weight="bold" fill="#7f1d1d">م</text><text x="115" y="96" font-size="12" font-weight="bold">2 سم</text>`, 300, 155),
+            opts: CMP_OPTS, ans: 2,
+            hint: 'علامة الزاوية القائمة (90°) تعني أن الجزء المظلل يمثل ربع مساحة الدائرة.',
+            exp: `١) مساحة الدائرة الكاملة = ط × ${p('نق', 2)} = ط × ${p(2, 2)} = 4ط.<br>٢) المظلل يمثل ربع الدائرة (زاويته 90°): مساحة المظلل = ${f(1, 4)} × 4ط = ط.<br>٣) القيمة الأولى = ط، والثانية = ط، إذن القيمتان متساويتان.` },
+          { cat: 'رسوم بيانية', q: 'إذا كان 8 ≤ جيد جداً < 11، كم عدد الطلاب الحاصلين على جيد جداً؟',
+            visual: svgBox(`
+              ${[0,1,2,3,4,5,6].map(v => { const y = 138 - v * 19; return `<line x1="42" y1="${y}" x2="282" y2="${y}" stroke="${v===0?'#94a3b8':'#1e293b'}" stroke-width="1.2"/><text x="36" y="${y+3}" font-size="9" fill="#7f1d1d" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="42" y1="20" x2="42" y2="138" stroke="#94a3b8" stroke-width="1.5"/>
+              <text x="14" y="80" font-size="9.5" font-weight="bold" fill="#7f1d1d" transform="rotate(-90 14 80)" text-anchor="middle">عدد الطلاب</text>
+              <polyline points="${[1,4,2,3,4,5,2,3,2,1,2,3].map((v,i)=>`${52+i*19.5},${138-v*19}`).join(' ')}" fill="none" stroke="#1e293b" stroke-width="2"/>
+              ${[1,4,2,3,4,5,2,3,2,1,2,3].map((v,i)=>`<circle cx="${52+i*19.5}" cy="${138-v*19}" r="3.2" fill="#1e293b"/><text x="${52+i*19.5}" y="152" font-size="8.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">${i+1}</text>`).join('')}
+              <text x="302" y="142" font-size="9.5" font-weight="bold" fill="#7f1d1d" text-anchor="middle">الدرجة</text>
+            `, 322, 165),
+            opts: ['2', '3', '6', '8'], ans: 2,
+            hint: 'الدرجات المحصورة في الفترة (من 8 وتشملها، وأقل من 11) هي الدرجات: 8 و 9 و 10 فقط.',
+            exp: '١) الدرجات المشمولة في تقدير جيد جداً هي: 8، 9، 10 (الدرجة 11 غير مشمولة).<br>٢) عدد الطلاب عند الدرجة 8 = 3، وعند 9 = 2، وعند 10 = 1.<br>٣) المجموع = 3 + 2 + 1 = 6 طلاب.' },
+          { cat: 'رسوم بيانية', q: 'أوجد متوسط الأعوام من عام 1429 إلى عام 1434 تقريباً',
+            visual: svgBox(`<line x1="25" y1="140" x2="295" y2="140" stroke="#334155" stroke-width="2"/><line x1="25" y1="15" x2="25" y2="140" stroke="#334155" stroke-width="2"/>
+              <rect x="40" y="65" width="22" height="75" fill="#dc2626"/><text x="51" y="59" font-size="10" font-weight="bold" text-anchor="middle">120</text><text x="51" y="154" font-size="9" text-anchor="middle">1429</text>
+              <rect x="82" y="60" width="22" height="80" fill="#dc2626"/><text x="93" y="54" font-size="10" font-weight="bold" text-anchor="middle">125</text><text x="93" y="154" font-size="9" text-anchor="middle">1430</text>
+              <rect x="124" y="55" width="22" height="85" fill="#dc2626"/><text x="135" y="49" font-size="10" font-weight="bold" text-anchor="middle">130</text><text x="135" y="154" font-size="9" text-anchor="middle">1431</text>
+              <rect x="166" y="42" width="22" height="98" fill="#dc2626"/><text x="177" y="36" font-size="10" font-weight="bold" text-anchor="middle">145</text><text x="177" y="154" font-size="9" text-anchor="middle">1432</text>
+              <rect x="208" y="37" width="22" height="103" fill="#dc2626"/><text x="219" y="31" font-size="10" font-weight="bold" text-anchor="middle">150</text><text x="219" y="154" font-size="9" text-anchor="middle">1433</text>
+              <rect x="250" y="25" width="22" height="115" fill="#dc2626"/><text x="261" y="19" font-size="10" font-weight="bold" text-anchor="middle">160</text><text x="261" y="154" font-size="9" text-anchor="middle">1434</text>`, 310, 165),
+            opts: ['135', '138', '142', '152'], ans: 1,
+            hint: 'اجمع قيم الأعوام الستة ثم اقسم المجموع على 6.',
+            exp: '١) نجمع القيم الست: 120 + 125 + 130 + 145 + 150 + 160 = 830.<br>٢) المتوسط = 830 ÷ 6 = 138.3 ≈ 138 تقريباً.' },
+          { cat: 'أعداد (الزعيم)', q: `إذا كان ${p(7, 3)} ، ${p(5, 2)} من عوامل العدد ${p(13, 5)} × ${p(7, 2)} × س، ما أصغر قيمة ممكنة لـ س؟`, opts: [p(13, 4), '156', '175', '190'], ans: 2,
+            hint: `قارن الأسس في العوامل المطلوبة مع الموجود: لدينا ${p(7, 2)} ونحتاج ${p(7, 3)} (ينقصنا 7 واحدة)، ولا توجد 5 نهائياً فنحتاج ${p(5, 2)} كاملة.`,
+            exp: `١) لكي يقبل العدد القسمة على ${p(7, 3)} ولدينا ${p(7, 2)} فقط، يجب أن تحتوي (س) على 7 واحدة على الأقل.<br>٢) ولكي يقبل القسمة على ${p(5, 2)} ولا يوجد 5 في المضروب، يجب أن تحتوي (س) على ${p(5, 2)} كاملة.<br>٣) إذن أصغر قيمة لـ س = 7 × ${p(5, 2)} = 7 × 25 = 175.` }
+        ]
+      },
+
+      // ==================== LEVEL 9: القوارير (ص 1087–1097) ====================
+      {
+        id: 9, worldId: 5, num: '91', title: 'القوارير', pages: 'ص 1087–1097',
+        questions: [
+          { cat: 'أسس', q: `أوجد ناتج: ${p(9, 4)} + ${p(9, 4)} + ${p(9, 4)}`, opts: [p(9, 5), p(9, 12), p(3, 12), p(3, 9)], ans: 3,
+            hint: `جمع نفس الحد 3 مرات يساوي ضربه في 3، ثم حوّل الأساس 9 إلى ${p(3, 2)} واجمع الأسس.`,
+            exp: `١) جمع المقدار 3 مرات = 3 × ${p(9, 4)}.<br>٢) نحوّل 9 إلى ${p(3, 2)}: فتصبح ${p(3, 1)} × ${p(`(${p(3, 2)})`, 4)} = ${p(3, 1)} × ${p(3, 8)}.<br>٣) عند ضرب الأساسات المتشابهة نجمع الأسس: ${p(3, '1 + 8')} = ${p(3, 9)}.` },
+          { cat: 'متتابعات', q: 'ما الحد التالي في المتتابعة: 3، 5، 9، 15، 23، 33، 45، ...؟', opts: ['36', '40', '45', '59'], ans: 3,
+            hint: 'الزيادة بين الحدود هي الأعداد الزوجية المتتالية: +2، +4، +6، +8، +10، +12... فكم الزيادة التالية؟',
+            exp: '١) نلاحظ الفروق المتتالية: (+2)، (+4)، (+6)، (+8)، (+10)، (+12).<br>٢) إذن الزيادة التالية هي (+14).<br>٣) الحد التالي = 45 + 14 = 59.' },
+          { cat: 'جذور', q: `احسب قيمة: ${f(`${rt(9)} + ${rt(45)}`, `1 + ${rt(5)}`)}`, opts: ['3', '6', '9', '12'], ans: 0,
+            hint: `بسّط الجذور في البسط: ${rt(9)} = 3، و ${rt(45)} = ${rt('9 × 5')} = 3${rt(5)}، ثم اسحب 3 عاملاً مشتركاً.`,
+            exp: `١) نبسط البسط: ${rt(9)} = 3، و ${rt(45)} = 3${rt(5)}.<br>٢) البسط يصبح: 3 + 3${rt(5)} = 3(1 + ${rt(5)}).<br>٣) باختصار القوس (1 + ${rt(5)}) بين البسط والمقام يتبقى الناتج = 3.` },
+          { cat: 'مسائل كلامية', q: 'توفي أب وعليه دين ولديه 3 أبناء، سدد الأول نصف قيمة الدين، وسدد الثاني 30% من قيمة الدين، وسدد الثالث 4000 ريال، ما إجمالي مبلغ الدين؟', opts: ['18000', '20000', '21000', '25000'], ans: 1,
+            hint: 'الأول سدد 50% (النصف) والثاني 30%، إذن ما نسبة ما سدده الثالث من الدين؟',
+            exp: `١) ما سدده الأول والثاني معاً = 50% + 30% = 80% من الدين.<br>٢) إذن ما سدده الثالث = 100% - 80% = 20% (أي الخُمس ${f(1, 5)}).<br>٣) بما أن 20% تعادل 4000 ريال، فالدين الكلي = 4000 × 5 = 20000 ريال.` },
+          { cat: 'مقارنات وأسس', type: 'compare', q: 'إذا كان س > 0 ، ص < 0، قارن بين:', q1: p('(0.3)', 'ص'), q2: p('(0.3)', 'س'), opts: CMP_OPTS, ans: 0,
+            hint: 'ص عدد سالب وس عدد موجب: الأس السالب لعدد عشري أصغر من 1 يقلب الكسر ليصبح أكبر من 1!',
+            exp: `١) القيمة الأولى: ص سالب (مثلاً ص = -1)، و 0.3 = ${f(3, 10)} ← ${p(`(${f(3, 10)})`, '-1')} = ${f(10, 3)} وهي أكبر من 1.<br>٢) القيمة الثانية: س موجب (مثلاً س = 1) ← ${p('(0.3)', 1)} = 0.3 وهي أصغر من 1.<br>٣) إذن القيمة الأولى دائماً أكبر.` },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'في الشكل التالي، قارن بين:', q1: 'قياس الزاوية هـ ب ج', q2: '140°',
+            visual: svgBox(`<polygon points="65,130 235,130 185,40 75,40" fill="none" stroke="#1e293b" stroke-width="2.5"/><line x1="185" y1="40" x2="135" y2="130" stroke="#7f1d1d" stroke-width="2.5"/><text x="148" y="122" font-size="13" font-weight="bold" fill="#7f1d1d">20°</text><text x="185" y="33" font-size="13" font-weight="bold">هـ</text><text x="132" y="145" font-size="13" font-weight="bold">ب</text><text x="60" y="145" font-size="13" font-weight="bold">ج</text><text x="242" y="135" font-size="13" font-weight="bold">د</text>`, 300, 160),
+            opts: CMP_OPTS, ans: 0,
+            hint: 'الزاويتان هـ ب ج و 20° متجاورتان على خط مستقيم واحد، ومجموع الزوايا على الخط المستقيم = 180°.',
+            exp: '١) الزاوية هـ ب ج مكملة للزاوية 20° على الخط المستقيم.<br>٢) قياس الزاوية هـ ب ج = 180° - 20° = 160°.<br>٣) بما أن 160° > 140°، إذن القيمة الأولى أكبر.' },
+          { cat: 'هندسة', q: 'في الشكل التالي، أوجد قيمة س',
+            visual: svgBox(`<polygon points="105,145 195,145 195,65 150,30 105,65" fill="#fef2f2" stroke="#1e293b" stroke-width="2.5"/><rect x="105" y="133" width="12" height="12" fill="#1e293b"/><rect x="183" y="133" width="12" height="12" fill="#1e293b"/><text x="150" y="55" font-size="13" font-weight="bold" fill="#7f1d1d" text-anchor="middle">70°</text><text x="118" y="80" font-size="13" font-weight="bold" fill="#b45309">س°</text><text x="182" y="80" font-size="13" font-weight="bold" fill="#b45309" text-anchor="end">س°</text>`, 300, 165),
+            opts: ['55', '90', '135', '145'], ans: 3,
+            hint: 'المضلع خماسي (5 أضلاع)، ومجموع زواياه الداخلية = 540°؛ اطرح منه الزاويتين القائمتين (90° + 90°) والزاوية 70° ثم اقسم على 2.',
+            exp: '١) مجموع زوايا الشكل الخماسي = (5 - 2) × 180° = 540°.<br>٢) مجموع الزوايا المعلومة = 90° + 90° + 70° = 250°.<br>٣) مجموع الزاويتين (2س) = 540° - 250° = 290°.<br>٤) إذن س = 290° ÷ 2 = 145°.' },
+          { cat: 'هندسة ومتباينات', q: 'دائرة طول نصف قطرها س، فإذا كان محيط الدائرة عددياً أكبر من مساحتها، أي الآتي صحيح؟', opts: ['س > 0', '0 < س < 2', 'س > ط', '2 > ط > س'], ans: 1,
+            hint: `اكتب المتباينة: 2 ط س > ط ${p('س', 2)}، ثم اقسم الطرفين على (ط س) الموجب، وتذكّر أن نصف القطر أكبر من الصفر.`,
+            exp: `١) محيط الدائرة > مساحة الدائرة ← 2 ط س > ط ${p('س', 2)}.<br>٢) بقسمة الطرفين على (ط س) الموجب ينتج: 2 > س (أي س < 2).<br>٣) وبما أن نصف القطر طول موجب (س > 0)، إذن س محصورة بين 0 و 2: 0 < س < 2.` },
+          { cat: 'رسوم بيانية', q: 'أي منطقة لها أكبر نسبة زيادة في الفترة 1411–1420 عن الفترة التي تسبقها (1401–1410)؟',
+            visual: svgBox(`
+              <defs>
+                <pattern id="hatch99" width="4" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="4" stroke="#1e293b" stroke-width="1.5"/></pattern>
+                <pattern id="dots99" width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="1.5" cy="1.5" r="0.9" fill="#1e293b"/></pattern>
+              </defs>
+              ${[0,1000,2000,3000,4000].map(v => { const y = 132 - v * 0.027; return `<line x1="42" y1="${y}" x2="298" y2="${y}" stroke="#1e293b" stroke-width="${v===0?1.6:0.8}" stroke-dasharray="${v===0?'none':'3,2'}"/><text x="36" y="${y+3}" font-size="8.5" fill="#1e293b" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="42" y1="18" x2="42" y2="132" stroke="#1e293b" stroke-width="1.6"/>
+              ${[
+                ['1401–1410', [1000, 780, 550, 2000]],
+                ['1411–1420', [1550, 1750, 850, 3500]],
+                ['1421–1430', [2300, 2800, 2900, 2600]],
+                ['1431–1440', [2600, 2800, 2300, 3250]]
+              ].map(([lbl, vals], g) => {
+                const gx = 52 + g * 62;
+                const fills = ['url(#hatch99)', '#0f172a', '#ffffff', 'url(#dots99)'];
+                return vals.map((v, i) => {
+                  const h = v * 0.027;
+                  return `<rect x="${gx + i*11}" y="${132-h}" width="10" height="${h}" fill="${fills[i]}" stroke="#1e293b" stroke-width="0.9"/>`;
+                }).join('') + `<text x="${gx+22}" y="144" font-size="8" font-weight="bold" text-anchor="middle">${lbl}</text>`;
+              }).join('')}
+              <rect x="44" y="152" width="252" height="22" fill="#fff" stroke="#1e293b" stroke-width="0.9"/>
+              <rect x="50" y="157" width="14" height="11" fill="url(#dots99)" stroke="#1e293b" stroke-width="0.8"/><text x="67" y="166" font-size="8.5" font-weight="bold">الجوف</text>
+              <rect x="104" y="157" width="14" height="11" fill="#ffffff" stroke="#1e293b" stroke-width="0.8"/><text x="121" y="166" font-size="8.5" font-weight="bold">نجران</text>
+              <rect x="155" y="157" width="14" height="11" fill="#0f172a" stroke="#1e293b" stroke-width="0.8"/><text x="172" y="166" font-size="8.5" font-weight="bold">الحدود الشمالية</text>
+              <rect x="242" y="157" width="14" height="11" fill="url(#hatch99)" stroke="#1e293b" stroke-width="0.8"/><text x="259" y="166" font-size="8.5" font-weight="bold">الباحة</text>
+            `, 310, 180),
+            opts: ['الجوف', 'نجران', 'الحدود الشمالية', 'الباحة'], ans: 2,
+            hint: 'نسبة الزيادة الأكبر تعني أكبر تضاعف نسبي: أي منطقة زاد عددها إلى أكثر من الضعف (أكثر من 100%)؟',
+            exp: '١) الجوف، الباحة، نجران: لم تتضاعف أعدادها (الزيادة أقل من 100%).<br>٢) الحدود الشمالية: ارتفعت من 780 إلى 1750 (أكثر من الضعف، أي زيادة تتجاوز 120%)، فهي صاحبة أكبر نسبة زيادة.' },
+          { cat: 'رسوم بيانية', q: 'الشكل يمثل إنتاج مصنع قوارير مياه، ما عدد القوارير المنتجة بالآلاف نهاية الشهر الثالث؟',
+            visual: svgBox(`
+              <text x="48" y="16" font-size="8.5" font-weight="bold" fill="#1e293b">عدد العلب بالآلاف</text>
+              ${[0,10,20,30,40,50].map(v => { const y = 142 - v * 2.2; return `<line x1="40" y1="${y}" x2="265" y2="${y}" stroke="#1e293b" stroke-width="${v===0?1.8:1}"/><text x="34" y="${y+3}" font-size="9" fill="#1e293b" text-anchor="end">${v}</text>`; }).join('')}
+              <line x1="40" y1="26" x2="40" y2="142" stroke="#1e293b" stroke-width="1.8"/>
+              ${[['الأول',10],['الثاني',20],['الثالث',50],['الرابع',40]].map(([lbl,v],i)=>{
+                const x = 60 + i * 52;
+                const h = v * 2.2;
+                const y = 142 - h;
+                return `<rect x="${x}" y="${y}" width="24" height="${h}" fill="#f5b041"/><text x="${x+12}" y="${y-4}" font-size="9.5" font-weight="bold" text-anchor="middle">${v}</text><text x="${x+12}" y="156" font-size="9.5" font-weight="bold" text-anchor="middle">${lbl}</text>`;
+              }).join('')}
+              <text x="288" y="148" font-size="9" font-weight="bold" fill="#1e293b" text-anchor="middle">الشهر</text>
+            `, 310, 168),
+            opts: ['30', '50', '60', '80'], ans: 3,
+            hint: 'المطلوب الإنتاج التراكمي حتى "نهاية الشهر الثالث"، أي مجموع إنتاج الأشهر الثلاثة الأولى معاً.',
+            exp: '١) إنتاج الشهر الأول = 10، والثاني = 20، والثالث = 50.<br>٢) الإنتاج التراكمي بنهاية الشهر الثالث = 10 + 20 + 50 = 80 ألف قارورة.' },
+          { cat: 'جذور (الزعيم)', q: `إذا كان 3${rt('س')} - ${f(rt(9), rt(4))} = صفر، أوجد س`, opts: [f(1, 2), f(1, 3), f(1, 4), f(1, 8)], ans: 2,
+            hint: `احسب الكسر الجذري (${f(rt(9), rt(4))} = ${f(3, 2)}) وانقله للطرف الآخر، ثم اقسم على 3 وربّع الطرفين للتخلص من الجذر.`,
+            exp: `١) نبسط الكسر: ${f(rt(9), rt(4))} = ${f(3, 2)}.<br>٢) ننقل الكسر للطرف الآخر: 3${rt('س')} = ${f(3, 2)}.<br>٣) نقسم الطرفين على 3: ${rt('س')} = ${f(1, 2)}.<br>٤) نربّع الطرفين لإيجاد س: س = ${p(`(${f(1, 2)})`, 2)} = ${f(1, 4)}.` }
+        ]
+      },
+
+      // ==================== LEVEL 10: المراجعين (ص 1243–1253) ====================
+      {
+        id: 10, worldId: 5, num: '104', title: 'المراجعين', pages: 'ص 1243–1253',
+        questions: [
+          { cat: 'أعداد', q: 'عددان فرديان متتاليان أكبرهما 15، فما هو العدد الأصغر؟', opts: ['12', '13', '14', '15'], ans: 1,
+            hint: 'الأعداد الفردية تزيد أو تنقص بمقدار 2 في كل خطوة.',
+            exp: 'بما أن الفرق بين كل عددين فرديين متتاليين هو 2، فإن العدد الأصغر = 15 - 2 = 13.' },
+          { cat: 'نسب وتناسب', q: 'إذا كانت نسبة المبلغ الذي تملكه هدى إلى المبلغ الذي تملكه سامية هي 3 : 4، وكان مع هدى 30 ريالاً، فما المبلغ الذي تملكه سامية؟', opts: ['60', '50', '40', '20'], ans: 2,
+            hint: 'هدى تأخذ 3 أجزاء وسامية 4 أجزاء: اقسم مبلغ هدى (30) على 3 لتعرف قيمة الجزء الواحد، ثم اضرب في 4.',
+            exp: '١) نسبة هدى (3 أجزاء) : سامية (4 أجزاء).<br>٢) قيمة الجزء الواحد = 30 ÷ 3 = 10 ريالات.<br>٣) مبلغ سامية = 4 أجزاء × 10 = 40 ريالاً.' },
+          { cat: 'تناسب طردي', q: 'محرك يحتاج 5 لترات ليعمل 6 ساعات، كم ساعة سيعمل إذا كان فيه 100 لتر؟', opts: ['100', '130', '120', '140'], ans: 2,
+            hint: 'اقسم 100 لتر على 5 لترات لتعرف كم مرة تضاعفت الكمية (20 مرة)، ثم اضرب في 6 ساعات.',
+            exp: '١) عدد مرات تضاعف الوقود = 100 ÷ 5 = 20 مرة.<br>٢) عدد الساعات = 20 × 6 = 120 ساعة.' },
+          { cat: 'حساب', q: 'يشترك شخص في باقة شهرية بقيمة 50 ريالاً، وآخر في باقة سنوية بقيمة 500 ريال، فما الفرق بين ما يدفعانه خلال سنة؟', opts: ['50', '100', '150', '200'], ans: 1,
+            hint: 'حوّل الباقة الشهرية إلى تكلفة سنوية بالضرب في 12 شهراً، ثم اطرح قيمة الباقة السنوية (500).',
+            exp: '١) تكلفة الباقة الشهرية خلال سنة (12 شهراً) = 50 × 12 = 600 ريال.<br>٢) الفرق بينهما = 600 - 500 = 100 ريال.' },
+          { cat: 'مقارنات حجوم', type: 'compare', q: 'تعبئ إحدى الشركات نوعاً من الحلوى في شكلين من العلب، قارن بين:', q1: 'كمية الحلوى في متوازي مستطيلات أبعاده 1، 2، 3 سم', q2: 'كمية الحلوى في مكعب طول حرفه 2 سم', opts: CMP_OPTS, ans: 1,
+            hint: 'كمية الحلوى تقاس بالحجم: حجم متوازي المستطيلات = الطول × العرض × الارتفاع، وحجم المكعب = الحرف × الحرف × الحرف.',
+            exp: `١) القيمة الأولى (حجم متوازي المستطيلات) = 1 × 2 × 3 = 6 سم³.<br>٢) القيمة الثانية (حجم المكعب) = ${p(2, 3)} = 2 × 2 × 2 = 8 سم³.<br>٣) بما أن 8 > 6، إذن القيمة الثانية أكبر.` },
+          { cat: 'مقارنات هندسية', type: 'compare', q: 'هناك ساعة حائط قطرها 30 سم، قارن بين:', q1: 'مساحتها عددياً', q2: '4 أمثال محيطها', opts: CMP_OPTS, ans: 0,
+            hint: 'انتبه: المعطى هو القطر (30) إذن نصف القطر = 15! احسب المساحة (ط نق²) وقارنها بـ (4 × القطر × ط).',
+            exp: `١) نصف القطر (نق) = 30 ÷ 2 = 15 سم.<br>٢) القيمة الأولى (المساحة) = ط × ${p(15, 2)} = 225ط.<br>٣) القيمة الثانية (4 أمثال المحيط) = 4 × (30ط) = 120ط.<br>٤) بما أن 225ط > 120ط، إذن القيمة الأولى أكبر.` },
+          { cat: 'إحداثيات', q: `في الشكل التالي، أي النقاط التالية التي إحداثياتها (س، ص) تكون ${f('س', 'ص')} > 1؟`,
+            visual: svgBox(`
+              ${Array.from({length:11},(_,i)=>`<line x1="${60+i*18}" y1="20" x2="${60+i*18}" y2="150" stroke="#cbd5e1" stroke-width="0.8"/><line x1="60" y1="${20+i*13}" x2="240" y2="${20+i*13}" stroke="#cbd5e1" stroke-width="0.8"/>`).join('')}
+              <line x1="55" y1="85" x2="245" y2="85" stroke="#1e293b" stroke-width="2"/><line x1="150" y1="15" x2="150" y2="155" stroke="#1e293b" stroke-width="2"/>
+              <text x="256" y="88" font-size="11" font-weight="bold">س</text><text x="150" y="12" font-size="11" font-weight="bold" text-anchor="middle">ص</text>
+              <line x1="85" y1="118" x2="215" y2="52" stroke="#1e293b" stroke-width="2"/>
+              <circle cx="96" cy="59" r="3.5" fill="#1e293b"/><text x="96" y="51" font-size="11" font-weight="bold">و</text>
+              <circle cx="195" cy="62" r="3.5" fill="#b45309"/><text x="203" y="72" font-size="11" font-weight="bold" fill="#b45309">ن</text>
+              <circle cx="195" cy="108" r="3.5" fill="#1e293b"/><text x="195" y="122" font-size="11" font-weight="bold">م</text>
+              <circle cx="105" cy="108" r="3.5" fill="#1e293b"/><text x="108" y="99" font-size="11" font-weight="bold">ل</text>
+              <circle cx="118" cy="128" r="3.5" fill="#1e293b"/><text x="118" y="142" font-size="11" font-weight="bold">هـ</text>
+              <text x="150" y="166" font-size="9.5" font-weight="bold" fill="#475569" text-anchor="middle">الرسم ليس على القياس</text>
+            `, 300, 174),
+            opts: ['هـ', 'و', 'م', 'ن'], ans: 3,
+            hint: `لكي يكون ${f('س', 'ص')} > 1 (موجباً)، يجب أن تكون س و ص متفقتين في الإشارة، وأن تكون س أكبر من ص في الربع الأول.`,
+            exp: `١) النقطتان (و) و(م) في الربعين الثاني والرابع إشارتاهما مختلفتان، لذا ${f('س', 'ص')} سالب (أقل من 1).<br>٢) في الربع الأول تقع النقطة (ن) حيث الإحداثي السيني أكبر من الصادي، إذن ${f('س', 'ص')} > 1.` },
+          { cat: 'قطاعات دائرية', q: 'يبين القطاع الدائري توزيع 400 مراجع لمستشفى حسب النوع، ما نسبة الرجال المراجعين في المستشفى؟',
+            visual: svgBox(`<circle cx="150" cy="85" r="60" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><line x1="150" y1="85" x2="150" y2="25" stroke="#1e293b" stroke-width="2"/><line x1="150" y1="85" x2="210" y2="85" stroke="#1e293b" stroke-width="2"/><line x1="150" y1="85" x2="108" y2="128" stroke="#1e293b" stroke-width="2"/><rect x="150" y="73" width="12" height="12" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+              <text x="176" y="62" font-size="12" font-weight="bold" fill="#7f1d1d">رجال</text><text x="116" y="72" font-size="12" font-weight="bold">أطفال</text><text x="118" y="88" font-size="11" font-weight="bold">40%</text><text x="165" y="122" font-size="12" font-weight="bold">نساء</text>`, 300, 165),
+            opts: [f(1, 6), f(1, 5), f(1, 4), f(1, 3)], ans: 2,
+            hint: 'لاحظ علامة الزاوية القائمة (90°) عند قطاع الرجال؛ قارن 90° بزاوية الدائرة الكاملة (360°).',
+            exp: `١) علامة الزاوية القائمة تعني أن زاوية قطاع الرجال = 90°.<br>٢) نسبة الرجال = ${f(90, 360)} = ${f(1, 4)} (أي الربع).` },
+          { cat: 'قطاعات دائرية', q: 'من نفس القطاع الدائري (400 مراجع، الأطفال 40%)، كم طفلاً راجع المستشفى؟', visual: svgBox(`<circle cx="150" cy="85" r="60" fill="#fff" stroke="#1e293b" stroke-width="2.5"/><line x1="150" y1="85" x2="150" y2="25" stroke="#1e293b" stroke-width="2"/><line x1="150" y1="85" x2="210" y2="85" stroke="#1e293b" stroke-width="2"/><line x1="150" y1="85" x2="108" y2="128" stroke="#1e293b" stroke-width="2"/><rect x="150" y="73" width="12" height="12" fill="none" stroke="#7f1d1d" stroke-width="2"/>
+              <text x="176" y="62" font-size="12" font-weight="bold" fill="#7f1d1d">رجال</text><text x="116" y="72" font-size="12" font-weight="bold">أطفال</text><text x="118" y="88" font-size="11" font-weight="bold">40%</text><text x="165" y="122" font-size="12" font-weight="bold">نساء</text>`, 300, 165), opts: ['150', '160', '170', '180'], ans: 1,
+            hint: 'احسب 40% من العدد الكلي للمراجعين (400).',
+            exp: `عدد الأطفال = ${f(40, 100)} × 400 = 40 × 4 = 160 طفلاً.` },
+          { cat: 'مضاعف مشترك', q: 'في مكتبة يمكن ملء الرفوف بالكتب خمسة خمسة، أو ستة ستة، أو ثمانية ثمانية، فما أقل عدد من الكتب يكفي لملء الرفوف؟', opts: ['60', '80', '120', '240'], ans: 2,
+            hint: 'ابحث عن أصغر عدد في الخيارات يقبل القسمة على 5 و 6 و 8 معاً بدون باقٍ (المضاعف المشترك الأصغر).',
+            exp: '١) نجرّب الخيارات من الأصغر للأكبر:<br>٢) 60 لا يقبل القسمة على 8، و 80 لا يقبل القسمة على 6.<br>٣) 120 يقبل القسمة على 5 (= 24) وعلى 6 (= 20) وعلى 8 (= 15)، إذن أقل عدد هو 120.' },
+          { cat: 'هندسة وجبر (الزعيم)', q: 'مستطيل مساحته 80 سم² وطوله (س + 1) وعرضه (س - 1)، احسب طول محيطه', opts: ['18', '36', '60', '84'], ans: 1,
+            hint: `المساحة = الطول × العرض = (س + 1)(س - 1) = ${p('س', 2)} - 1 = 80؛ أوجد س ثم الطول والعرض، ولا تنسَ حساب المحيط!`,
+            exp: `١) المساحة = (س + 1)(س - 1) = ${p('س', 2)} - 1 = 80.<br>٢) نضيف 1 للطرفين: ${p('س', 2)} = 81 ← إذن س = 9.<br>٣) الطول = 9 + 1 = 10 سم، والعرض = 9 - 1 = 8 سم.<br>٤) المحيط = 2 × (الطول + العرض) = 2 × (10 + 8) = 2 × 18 = 36 سم.` }
+        ]
+      }
+    ];
+
+    const RANKS = [
+      { min: 0, title: 'مبتدئ طموح', next: 500 },
+      { min: 500, title: 'مثابر واعد', next: 1200 },
+      { min: 1200, title: 'متقن للكمي', next: 2200 },
+      { min: 2200, title: 'عبقري القدرات', next: 3500 },
+      { min: 3500, title: 'أسطورة بصمة إتقان', next: 99999 }
+    ];
+
+    const ACHIEVEMENTS = [
+      { id: 'first_win', title: 'أول خطوة', desc: 'أكمل أول مرحلة بنجاح', icon: '🌟' },
+      { id: 'streak_5', title: 'قناص الستريك', desc: 'حقق سلسلة 5 إجابات صحيحة متتالية', icon: '🔥' },
+      { id: 'boss_slayer', title: 'قاهر الزعيم', desc: 'أجب على سؤال الزعيم (11) بشكل صحيح', icon: '👑' },
+      { id: 'perfect_11', title: 'العلامة الكاملة', desc: 'احصل على 11/11 في أي مرحلة', icon: '💯' },
+      { id: 'half_way', title: 'نصف الطريق', desc: 'أكمل 5 مراحل مختلفة', icon: '🚀' },
+      { id: 'master_all', title: 'بصمة إتقان', desc: 'أكمل جميع المراحل الـ 10', icon: '🏆' }
+    ];
+
+    // ==================== STATE & STORAGE ====================
+    const STORAGE_KEY = 'itqan_qudrat_save_v1';
+    let state = {
+      xp: 0,
+      bestStreak: 0,
+      completed: {}, // { levelId: { stars, bestScore } }
+      achievements: [],
+      mistakes: [], // [{ levelId, qIdx }]
+      mode: 'challenge', // 'challenge' | 'practice'
+      sound: true
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = { ...state, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    // ==================== WEB AUDIO SYNTHESIZER ====================
+    let audioCtx = null;
+    function playTone(freq, dur = 0.12, type = 'sine', vol = 0.12, delay = 0) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime + delay);
+        gain.gain.setValueAtTime(vol, audioCtx.currentTime + delay);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + delay + dur);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(audioCtx.currentTime + delay);
+        osc.stop(audioCtx.currentTime + delay + dur);
+      } catch (e) {}
+    }
+
+    const sfx = {
+      click: () => playTone(520, 0.06, 'triangle', 0.08),
+      correct: (combo) => {
+        const base = 523 + Math.min(combo, 6) * 40;
+        playTone(base, 0.11, 'sine', 0.13, 0);
+        playTone(base * 1.25, 0.16, 'sine', 0.13, 0.08);
+      },
+      wrong: () => {
+        playTone(210, 0.16, 'sawtooth', 0.08, 0);
+        playTone(165, 0.22, 'sawtooth', 0.08, 0.12);
+      },
+      lifeline: () => {
+        playTone(660, 0.09, 'triangle', 0.1, 0);
+        playTone(880, 0.14, 'triangle', 0.1, 0.07);
+      },
+      win: () => {
+        [523, 659, 784, 1046].forEach((f, i) => playTone(f, 0.18, 'triangle', 0.14, i * 0.1));
+      }
+    };
+
+    // ==================== GAME SESSION STATE ====================
+    let session = null;
+
+    function getRank(xp) {
+      let r = RANKS[0];
+      for (const item of RANKS) {
+        if (xp >= item.min) r = item;
+      }
+      return r;
+    }
+
+    function isLevelUnlocked(levelId) {
+      if (state.mode === 'practice') return true;
+      if (levelId === 1) return true;
+      return Boolean(state.completed[levelId - 1]);
+    }
+
+    // ==================== RENDER HUD & MAP ====================
+    function renderHUD() {
+      const rank = getRank(state.xp);
+      document.getElementById('hud-rank-label').textContent = `الرتبة: ${rank.title} • ${state.xp} XP`;
+      const totalStars = Object.values(state.completed).reduce((sum, x) => sum + (x.stars || 0), 0);
+      document.getElementById('hud-stars').textContent = `${totalStars} / 30`;
+      document.getElementById('hud-streak').textContent = state.bestStreak;
+      document.getElementById('hud-ach-count').textContent = state.achievements.length;
+      document.getElementById('hud-mistakes-count').textContent = (state.mistakes || []).length;
+      document.getElementById('btn-sound').textContent = state.sound ? '🔊' : '🔇';
+
+      // XP bar
+      const pct = rank.next > 90000 ? 100 : Math.min(100, Math.round(((state.xp - rank.min) / (rank.next - rank.min)) * 100));
+      document.getElementById('xp-bar-fill').style.width = `${pct}%`;
+      document.getElementById('xp-bar-text').textContent = rank.next > 90000 ? `${state.xp} XP (الحد الأقصى)` : `${state.xp} / ${rank.next} XP`;
+
+      // Mode buttons
+      const btnCh = document.getElementById('mode-challenge');
+      const btnPr = document.getElementById('mode-practice');
+      const desc = document.getElementById('mode-desc');
+      if (state.mode === 'challenge') {
+        btnCh.className = 'flex-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-red-950 shadow';
+        btnPr.className = 'flex-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-white/85 hover:text-white';
+        desc.textContent = '3 قلوب + مؤقت 35 ثانية + فتح تدريجي للمراحل';
+      } else {
+        btnPr.className = 'flex-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer bg-amber-400 text-red-950 shadow';
+        btnCh.className = 'flex-1 px-3 py-2 rounded-lg text-xs sm:text-sm font-bold transition cursor-pointer text-white/85 hover:text-white';
+        desc.textContent = 'جميع المراحل مفتوحة • بدون قلوب أو ضغط وقت';
+      }
+    }
+
+    function renderMap() {
+      renderHUD();
+      const container = document.getElementById('worlds-container');
+      container.innerHTML = WORLDS.map(w => {
+        const wLevels = LEVELS.filter(l => l.worldId === w.id);
+        return `
+          <div class="bg-white rounded-2xl p-4 sm:p-5 card-shadow border border-red-100/80 space-y-3.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br ${w.color} text-white flex items-center justify-center text-xl shadow-sm">${w.icon}</div>
+                <div>
+                  <h3 class="font-black text-base sm:text-lg text-slate-900">${w.title}</h3>
+                  <p class="text-xs text-slate-500">يحتوي على قسمين (22 سؤالاً)</p>
+                </div>
+              </div>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              ${wLevels.map(lvl => {
+                const unlocked = isLevelUnlocked(lvl.id);
+                const prog = state.completed[lvl.id];
+                const stars = prog ? prog.stars : 0;
+                const starsHtml = [1, 2, 3].map(i => i <= stars ? '⭐' : '<span class="opacity-25">⭐</span>').join('');
+                return `
+                  <div class="rounded-2xl p-4 border-2 transition ${unlocked ? 'border-red-100 hover:border-amber-400 bg-gradient-to-l from-white to-amber-50/30' : 'border-slate-200 bg-slate-50 opacity-75'} flex items-center justify-between gap-3">
+                    <div class="space-y-1">
+                      <div class="flex items-center gap-2">
+                        <span class="text-xs font-black px-2 py-0.5 rounded-md bg-red-900 text-amber-300">قسم ${lvl.num}</span>
+                        <span class="text-[11px] font-bold text-slate-400">${lvl.pages}</span>
+                      </div>
+                      <h4 class="font-black text-base sm:text-lg text-slate-900">${lvl.title}</h4>
+                      <div class="flex items-center gap-2.5 text-xs">
+                        <span class="tracking-wider">${starsHtml}</span>
+                        ${prog ? `<span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">أفضل نتيجة: ${prog.bestScore}/11</span>` : '<span class="text-slate-500">11 سؤالاً • زعيم 👑</span>'}
+                      </div>
+                    </div>
+                    <button type="button" data-start-level="${lvl.id}" ${unlocked ? '' : 'disabled'}
+                      class="shrink-0 px-4 py-2.5 rounded-xl font-black text-xs sm:text-sm transition ${unlocked ? 'bg-red-800 hover:bg-red-900 text-white shadow cursor-pointer' : 'bg-slate-200 text-slate-500 cursor-not-allowed'}">
+                      ${unlocked ? (prog ? 'إعادة التحدي' : 'ابدأ الآن ◀') : '🔒 مغلق'}
+                    </button>
+                  </div>`;
+              }).join('')}
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== GAMEPLAY ENGINE ====================
+    function showView(viewId) {
+      ['view-map', 'view-play', 'view-result', 'view-mistakes'].forEach(id => {
+        document.getElementById(id).classList.toggle('hidden', id !== viewId);
+      });
+    }
+
+    function stopTimer() {
+      if (session && session.timerId) {
+        clearInterval(session.timerId);
+        session.timerId = null;
+      }
+    }
+
+    function startLevel(levelId) {
+      const level = LEVELS.find(l => l.id === levelId);
+      if (!level || !isLevelUnlocked(levelId)) return;
+      sfx.click();
+      stopTimer();
+      session = {
+        level,
+        world: WORLDS.find(w => w.id === level.worldId),
+        idx: 0,
+        hearts: 3,
+        score: 0,
+        xpEarned: 0,
+        combo: 0,
+        maxCombo: 0,
+        timer: 35,
+        timerId: null,
+        answered: false,
+        results: [], // { qIdx, correct, chosen, ans }
+        lifelines: { fifty: true, hint: true, time: true }
+      };
+      showView('view-play');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const { level, world, idx, results, lifelines, isMistakeMode, mistakeItems } = session;
+      const totalQ = isMistakeMode ? mistakeItems.length : 11;
+      const q = isMistakeMode ? mistakeItems[idx].q : level.questions[idx];
+      const srcLevel = isMistakeMode ? mistakeItems[idx].level : level;
+      const srcWorld = isMistakeMode ? WORLDS.find(w => w.id === srcLevel.worldId) : world;
+      session.answered = false;
+      session.timer = 35;
+
+      document.getElementById('play-world-label').textContent = isMistakeMode ? `📝 مراجعة الأخطاء • ${srcWorld.title}` : srcWorld.title;
+      document.getElementById('play-level-title').textContent = isMistakeMode ? `القسم ${srcLevel.num}: ${srcLevel.title}` : `القسم ${level.num}: ${level.title}`;
+      document.getElementById('play-q-counter').textContent = `سؤال ${idx + 1} من ${totalQ}`;
+      document.getElementById('play-score').textContent = `${session.xpEarned} XP`;
+
+      // Hearts & Mode
+      const heartsEl = document.getElementById('play-hearts');
+      if (isMistakeMode) {
+        heartsEl.textContent = '📝 مراجعة أخطاء';
+      } else if (state.mode === 'challenge') {
+        heartsEl.textContent = '❤️'.repeat(session.hearts) + '🤍'.repeat(3 - session.hearts);
+      } else {
+        heartsEl.textContent = '📖 تدريب مفتوح';
+      }
+
+      // Combo
+      const comboEl = document.getElementById('play-combo-badge');
+      if (session.combo >= 2) {
+        comboEl.classList.remove('hidden');
+        comboEl.classList.add('flex');
+        const mult = session.combo >= 4 ? 3 : 2;
+        comboEl.textContent = `🔥 ستريك ${session.combo} (×${mult})`;
+      } else {
+        comboEl.classList.add('hidden');
+        comboEl.classList.remove('flex');
+      }
+
+      // Progress dots
+      const dotsEl = document.getElementById('play-dots');
+      dotsEl.style.gridTemplateColumns = `repeat(${totalQ}, minmax(0, 1fr))`;
+      dotsEl.innerHTML = Array.from({ length: totalQ }, (_, i) => {
+        const res = results[i];
+        let cls = 'bg-slate-200';
+        if (res) cls = res.correct ? 'bg-emerald-500' : 'bg-red-500';
+        else if (i === idx) cls = (!isMistakeMode && i === 10) ? 'bg-amber-400 ring-2 ring-amber-600' : 'bg-red-800 ring-2 ring-red-300';
+        else if (!isMistakeMode && i === 10) cls = 'bg-amber-200';
+        return `<div class="h-2.5 rounded-full transition-all ${cls}"></div>`;
+      }).join('');
+
+      // Boss banner
+      document.getElementById('boss-banner').classList.toggle('hidden', isMistakeMode || idx !== 10);
+
+      // Category & Text
+      document.getElementById('q-category').textContent = `📌 ${q.cat}`;
+      document.getElementById('q-source-page').textContent = `${srcLevel.pages} • ${(!isMistakeMode && idx === 10) ? 'سؤال الزعيم 👑' : 'بصمة إتقان'}`;
+      document.getElementById('q-text').innerHTML = q.q;
+
+      // Visual / Compare
+      const visEl = document.getElementById('q-visual');
+      if (q.type === 'compare' || q.visual) {
+        let html = '';
+        if (q.visual) html += q.visual;
+        if (q.type === 'compare') {
+          html += `
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
+              <div class="rounded-2xl bg-gradient-to-b from-amber-50 to-white border-2 border-amber-300 p-3.5 text-center">
+                <div class="text-xs font-black text-amber-800 mb-1">القيمة الأولى</div>
+                <div class="text-base sm:text-lg font-black text-slate-900">${q.q1}</div>
+              </div>
+              <div class="rounded-2xl bg-gradient-to-b from-red-50 to-white border-2 border-red-200 p-3.5 text-center">
+                <div class="text-xs font-black text-red-800 mb-1">القيمة الثانية</div>
+                <div class="text-base sm:text-lg font-black text-slate-900">${q.q2}</div>
+              </div>
+            </div>`;
+        }
+        visEl.innerHTML = html;
+        visEl.classList.remove('hidden');
+      } else {
+        visEl.innerHTML = '';
+        visEl.classList.add('hidden');
+      }
+
+      // Hint & Feedback reset
+      document.getElementById('q-hint-box').classList.add('hidden');
+      document.getElementById('q-feedback').classList.add('hidden');
+
+      // Options
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      const optEl = document.getElementById('q-options');
+      optEl.innerHTML = q.opts.map((opt, i) => `
+        <button type="button" data-opt-idx="${i}" class="opt-btn group flex items-center gap-3 p-3.5 sm:p-4 rounded-2xl border-2 border-slate-200 hover:border-red-700 hover:bg-red-50/40 text-right transition cursor-pointer">
+          <span class="w-8 h-8 rounded-xl bg-red-900 text-amber-300 font-black text-sm flex items-center justify-center shrink-0 group-hover:scale-105 transition">${letters[i]}</span>
+          <span class="font-bold text-sm sm:text-base text-slate-800 flex-1">${opt}</span>
+        </button>`).join('');
+
+      // Lifelines
+      document.getElementById('life-5050').disabled = !lifelines.fifty;
+      document.getElementById('life-hint').disabled = false;
+      document.getElementById('life-time').disabled = !lifelines.time || state.mode === 'practice' || isMistakeMode;
+
+      // Timer
+      const timerTrack = document.getElementById('play-timer-track');
+      const timerText = document.getElementById('play-timer-text');
+      if (state.mode === 'challenge' && !isMistakeMode) {
+        timerTrack.classList.remove('hidden');
+        updateTimerUI();
+        stopTimer();
+        session.timerId = setInterval(() => {
+          session.timer -= 1;
+          updateTimerUI();
+          if (session.timer <= 0) {
+            stopTimer();
+            handleAnswer(-1, true);
+          }
+        }, 1000);
+      } else {
+        timerTrack.classList.add('hidden');
+        timerText.textContent = '♾️ وقت مفتوح';
+        timerText.className = 'text-emerald-700 font-black';
+      }
+    }
+
+    function updateTimerUI() {
+      const timerText = document.getElementById('play-timer-text');
+      const timerFill = document.getElementById('play-timer-fill');
+      timerText.textContent = `⏱️ ${session.timer} ثانية`;
+      timerText.className = session.timer <= 10 ? 'text-red-600 font-black animate-pulse' : 'text-red-800 font-black';
+      const pct = Math.max(0, Math.min(100, (session.timer / 35) * 100));
+      timerFill.style.width = `${pct}%`;
+    }
+
+    function handleAnswer(chosenIdx, timedOut = false) {
+      if (!session || session.answered) return;
+      session.answered = true;
+      stopTimer();
+
+      const isMistakeMode = Boolean(session.isMistakeMode);
+      const q = isMistakeMode ? session.mistakeItems[session.idx].q : session.level.questions[session.idx];
+      const srcLevelId = isMistakeMode ? session.mistakeItems[session.idx].level.id : session.level.id;
+      const srcQIdx = isMistakeMode ? session.mistakeItems[session.idx].qIdx : session.idx;
+      const isCorrect = chosenIdx === q.ans;
+      const isBoss = !isMistakeMode && session.idx === 10;
+
+      // Style buttons
+      const buttons = document.querySelectorAll('.opt-btn');
+      buttons.forEach((btn, i) => {
+        btn.disabled = true;
+        btn.classList.remove('hover:border-red-700', 'hover:bg-red-50/40', 'cursor-pointer');
+        if (i === q.ans) {
+          btn.classList.add('border-emerald-500', 'bg-emerald-50', 'ring-2', 'ring-emerald-200');
+        } else if (i === chosenIdx && !isCorrect) {
+          btn.classList.add('border-red-500', 'bg-red-50', 'animate-shake');
+        } else {
+          btn.classList.add('opacity-60');
+        }
+      });
+
+      let gainedXP = 0;
+      if (isCorrect) {
+        session.score += 1;
+        session.combo += 1;
+        if (session.combo > session.maxCombo) session.maxCombo = session.combo;
+        if (session.combo > state.bestStreak) state.bestStreak = session.combo;
+        const mult = session.combo >= 4 ? 3 : session.combo >= 2 ? 2 : 1;
+        gainedXP = (isBoss ? 40 : 20) * mult;
+        session.xpEarned += gainedXP;
+        sfx.correct(session.combo);
+        if (isMistakeMode) {
+          state.mistakes = (state.mistakes || []).filter(m => !(m.levelId === srcLevelId && m.qIdx === srcQIdx));
+          saveState();
+          renderHUD();
+        }
+        if (isBoss && typeof confetti === 'function') {
+          confetti({ particleCount: 45, spread: 60, origin: { y: 0.7 } });
+        }
+      } else {
+        session.combo = 0;
+        if (state.mode === 'challenge' && !isMistakeMode) session.hearts = Math.max(0, session.hearts - 1);
+        if (!state.mistakes) state.mistakes = [];
+        if (!state.mistakes.some(m => m.levelId === srcLevelId && m.qIdx === srcQIdx)) {
+          state.mistakes.push({ levelId: srcLevelId, qIdx: srcQIdx });
+          saveState();
+          renderHUD();
+        }
+        sfx.wrong();
+      }
+
+      session.results.push({ qIdx: session.idx, correct: isCorrect, chosen: chosenIdx, ans: q.ans });
+      document.getElementById('play-score').textContent = `${session.xpEarned} XP`;
+      if (state.mode === 'challenge' && !isMistakeMode) {
+        document.getElementById('play-hearts').textContent = '❤️'.repeat(session.hearts) + '🤍'.repeat(3 - session.hearts);
+      }
+
+      // Feedback box
+      const fb = document.getElementById('q-feedback');
+      const fbTitle = document.getElementById('q-feedback-title');
+      const fbXp = document.getElementById('q-feedback-xp');
+      const fbExp = document.getElementById('q-feedback-exp');
+      const btnNext = document.getElementById('btn-next-q');
+
+      fb.classList.remove('hidden', 'bg-emerald-50', 'border-emerald-200', 'bg-red-50', 'border-red-200');
+      fb.classList.add('border-2');
+      if (isCorrect) {
+        fb.classList.add('bg-emerald-50', 'border-emerald-200');
+        fbTitle.textContent = isBoss ? '👑 إجابة أسطورية! هزمت سؤال الزعيم!' : '✅ إجابة صحيحة! أحسنت';
+        fbTitle.className = 'font-black text-base sm:text-lg text-emerald-800';
+        fbXp.textContent = `+${gainedXP} XP`;
+        fbXp.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-emerald-200 text-emerald-900';
+      } else {
+        fb.classList.add('bg-red-50', 'border-red-200');
+        fbTitle.textContent = timedOut ? '⏰ انتهى الوقت!' : '❌ إجابة غير صحيحة';
+        fbTitle.className = 'font-black text-base sm:text-lg text-red-800';
+        fbXp.textContent = state.mode === 'challenge' ? '-1 ❤️' : 'حاول في التالي';
+        fbXp.className = 'text-xs font-black px-2.5 py-1 rounded-full bg-red-200 text-red-900';
+      }
+      fbExp.innerHTML = `<div class="font-black text-slate-900 mb-1">الشرح التفصيلي:</div><div class="leading-relaxed space-y-1">${q.exp}</div>`;
+
+      const totalQ = isMistakeMode ? session.mistakeItems.length : 11;
+      const outOfHearts = state.mode === 'challenge' && !isMistakeMode && session.hearts <= 0;
+      const isLast = session.idx === totalQ - 1;
+      btnNext.textContent = (outOfHearts || isLast) ? (isMistakeMode ? 'إنهاء المراجعة 📝' : 'عرض النتيجة النهائية 🏆') : 'السؤال التالي ⬅️';
+    }
+
+    function nextQuestion() {
+      sfx.click();
+      const totalQ = session.isMistakeMode ? session.mistakeItems.length : 11;
+      const outOfHearts = state.mode === 'challenge' && !session.isMistakeMode && session.hearts <= 0;
+      if (outOfHearts || session.idx >= totalQ - 1) {
+        if (session.isMistakeMode) {
+          state.xp += session.xpEarned;
+          saveState();
+          renderMistakesView();
+          showView('view-mistakes');
+        } else {
+          finishLevel();
+        }
+      } else {
+        session.idx += 1;
+        renderQuestion();
+      }
+    }
+
+    function finishLevel() {
+      stopTimer();
+      const { level, score, xpEarned, maxCombo, results } = session;
+      const passed = score >= 6 && !(state.mode === 'challenge' && session.hearts <= 0);
+      const stars = !passed ? 0 : score >= 10 ? 3 : score >= 8 ? 2 : 1;
+
+      state.xp += xpEarned;
+      const prev = state.completed[level.id];
+      if (passed) {
+        if (!prev || stars > prev.stars || score > prev.bestScore) {
+          state.completed[level.id] = {
+            stars: Math.max(stars, prev ? prev.stars : 0),
+            bestScore: Math.max(score, prev ? prev.bestScore : 0)
+          };
+        }
+      }
+
+      // Check Achievements
+      const newlyUnlocked = [];
+      const unlock = (id) => {
+        if (!state.achievements.includes(id)) {
+          state.achievements.push(id);
+          const a = ACHIEVEMENTS.find(x => x.id === id);
+          if (a) newlyUnlocked.push(a);
+        }
+      };
+      if (passed) unlock('first_win');
+      if (maxCombo >= 5) unlock('streak_5');
+      if (results[10] && results[10].correct) unlock('boss_slayer');
+      if (score === 11) unlock('perfect_11');
+      if (Object.keys(state.completed).length >= 5) unlock('half_way');
+      if (Object.keys(state.completed).length >= 10) unlock('master_all');
+
+      saveState();
+      renderHUD();
+
+      if (passed) {
+        sfx.win();
+        if (typeof confetti === 'function') {
+          confetti({ particleCount: 90, spread: 80, origin: { y: 0.6 } });
+        }
+      }
+
+      document.getElementById('res-stars').innerHTML = [1, 2, 3].map(i => i <= stars ? '⭐' : '<span class="opacity-20">⭐</span>').join('');
+      document.getElementById('res-title').textContent = passed ? (stars === 3 ? 'أداء أسطوري! 🌟' : 'أحسنت! تم اجتياز المرحلة') : 'لم تكتمل المهمة — حاول مجدداً!';
+      document.getElementById('res-subtitle').textContent = passed
+        ? `أنهيت قسم «${level.title}» بنجاح (${score} إجابات صحيحة من 11).`
+        : 'تحتاج إلى 6 إجابات صحيحة على الأقل (مع الحفاظ على القلوب) لاجتياز المرحلة.';
+      document.getElementById('res-score-frac').textContent = `${score} / 11`;
+      document.getElementById('res-xp').textContent = `+${xpEarned}`;
+      document.getElementById('res-streak').textContent = `🔥 ${maxCombo}`;
+
+      const achBanner = document.getElementById('res-new-ach');
+      if (newlyUnlocked.length > 0) {
+        achBanner.innerHTML = `🎉 شارات جديدة مفتوحة: ${newlyUnlocked.map(a => `${a.icon} ${a.title}`).join(' • ')}`;
+        achBanner.classList.remove('hidden');
+      } else {
+        achBanner.classList.add('hidden');
+      }
+
+      const nextLvl = LEVELS.find(l => l.id === level.id + 1);
+      const btnNextLvl = document.getElementById('btn-res-next');
+      if (nextLvl && isLevelUnlocked(nextLvl.id)) {
+        btnNextLvl.classList.remove('hidden');
+      } else {
+        btnNextLvl.classList.add('hidden');
+      }
+
+      // Build review list
+      document.getElementById('res-review-box').classList.add('hidden');
+      document.getElementById('res-review-list').innerHTML = results.map(r => {
+        const q = level.questions[r.qIdx];
+        return `
+          <div class="p-3.5 rounded-xl border ${r.correct ? 'bg-emerald-50/60 border-emerald-200' : 'bg-red-50/60 border-red-200'} space-y-1">
+            <div class="flex items-center justify-between text-xs font-black">
+              <span>سؤال ${r.qIdx + 1} (${q.cat})</span>
+              <span class="${r.correct ? 'text-emerald-700' : 'text-red-700'}">${r.correct ? '✅ صحيح' : '❌ خطأ'}</span>
+            </div>
+            <div class="text-sm font-bold text-slate-900">${q.q}</div>
+            <div class="text-xs text-slate-700">الإجابة الصحيحة: <strong class="text-emerald-800">${q.opts[q.ans]}</strong> — ${q.exp}</div>
+          </div>`;
+      }).join('');
+
+      showView('view-result');
+    }
+
+    // ==================== LIFELINES ====================
+    document.getElementById('life-5050').addEventListener('click', () => {
+      if (!session || session.answered || !session.lifelines.fifty) return;
+      session.lifelines.fifty = false;
+      sfx.lifeline();
+      document.getElementById('life-5050').disabled = true;
+      const q = session.isMistakeMode ? session.mistakeItems[session.idx].q : session.level.questions[session.idx];
+      const ans = q.ans;
+      const wrongIndices = [0, 1, 2, 3].filter(i => i !== ans).sort(() => Math.random() - 0.5).slice(0, 2);
+      const buttons = document.querySelectorAll('.opt-btn');
+      wrongIndices.forEach(i => {
+        buttons[i].disabled = true;
+        buttons[i].classList.add('opacity-25', 'line-through', 'cursor-not-allowed');
+      });
+    });
+
+    document.getElementById('life-hint').addEventListener('click', () => {
+      if (!session || session.answered) return;
+      sfx.lifeline();
+      document.getElementById('life-hint').disabled = true;
+      const q = session.isMistakeMode ? session.mistakeItems[session.idx].q : session.level.questions[session.idx];
+      document.getElementById('q-hint-text').innerHTML = q.hint;
+      document.getElementById('q-hint-box').classList.remove('hidden');
+    });
+
+    document.getElementById('life-time').addEventListener('click', () => {
+      if (!session || session.answered || !session.lifelines.time || state.mode === 'practice') return;
+      session.lifelines.time = false;
+      sfx.lifeline();
+      document.getElementById('life-time').disabled = true;
+      session.timer += 15;
+      updateTimerUI();
+    });
+
+    // ==================== EVENT LISTENERS ====================
+    document.getElementById('worlds-container').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-start-level]');
+      if (btn && !btn.disabled) startLevel(Number(btn.dataset.startLevel));
+    });
+
+    document.getElementById('q-options').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-opt-idx]');
+      if (btn && !btn.disabled) handleAnswer(Number(btn.dataset.optIdx));
+    });
+
+    document.getElementById('btn-next-q').addEventListener('click', nextQuestion);
+
+    document.getElementById('btn-exit-level').addEventListener('click', () => {
+      sfx.click();
+      stopTimer();
+      renderMap();
+      showView('view-map');
+    });
+
+    document.getElementById('btn-res-retry').addEventListener('click', () => {
+      if (session) startLevel(session.level.id);
+    });
+
+    document.getElementById('btn-res-next').addEventListener('click', () => {
+      if (session) startLevel(session.level.id + 1);
+    });
+
+    document.getElementById('btn-res-review').addEventListener('click', () => {
+      sfx.click();
+      document.getElementById('res-review-box').classList.toggle('hidden');
+    });
+
+    document.getElementById('btn-res-map').addEventListener('click', () => {
+      sfx.click();
+      renderMap();
+      showView('view-map');
+    });
+
+    document.getElementById('mode-challenge').addEventListener('click', () => {
+      sfx.click();
+      state.mode = 'challenge';
+      saveState();
+      renderMap();
+    });
+
+    document.getElementById('mode-practice').addEventListener('click', () => {
+      sfx.click();
+      state.mode = 'practice';
+      saveState();
+      renderMap();
+    });
+
+    document.getElementById('btn-sound').addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveState();
+      renderHUD();
+      if (state.sound) sfx.click();
+    });
+
+    // ==================== MISTAKES BANK VIEW ====================
+    function renderMistakesView() {
+      renderHUD();
+      const list = state.mistakes || [];
+      document.getElementById('mistakes-total-badge').textContent = `${list.length} سؤال`;
+      document.getElementById('btn-practice-mistakes').disabled = list.length === 0;
+      document.getElementById('btn-clear-mistakes').disabled = list.length === 0;
+
+      const container = document.getElementById('mistakes-list');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-2xl p-8 card-shadow border border-emerald-100 text-center space-y-2">
+            <div class="text-4xl">🎉</div>
+            <h3 class="font-black text-lg text-slate-900">لا توجد أخطاء محفوظة حالياً!</h3>
+            <p class="text-sm text-slate-500">أداؤك ممتاز، وأي سؤال تخطئ فيه مستقبلاً سيُحفظ هنا تلقائياً لمراجعته.</p>
+          </div>`;
+        return;
+      }
+
+      const letters = ['أ', 'ب', 'ج', 'د'];
+      container.innerHTML = list.map((m, i) => {
+        const lvl = LEVELS.find(l => l.id === m.levelId);
+        if (!lvl) return '';
+        const q = lvl.questions[m.qIdx];
+        if (!q) return '';
+        return `
+          <div class="bg-white rounded-2xl p-5 card-shadow border border-red-100 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-black px-2.5 py-1 rounded-full bg-red-900 text-amber-300">قسم ${lvl.num}: ${lvl.title}</span>
+                <span class="text-xs font-bold text-slate-500">سؤال ${m.qIdx + 1} • ${q.cat}</span>
+              </div>
+              <button type="button" data-remove-mistake="${i}" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 transition cursor-pointer">
+                ✅ فهمتها (إزالة)
+              </button>
+            </div>
+            <div class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed">${q.q}</div>
+            ${q.visual ? q.visual : ''}
+            ${q.type === 'compare' ? `
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-center text-sm font-bold"><span class="text-xs text-amber-800 block">القيمة الأولى</span>${q.q1}</div>
+                <div class="rounded-xl bg-red-50 border border-red-200 p-2.5 text-center text-sm font-bold"><span class="text-xs text-red-800 block">القيمة الثانية</span>${q.q2}</div>
+              </div>` : ''}
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-3 text-sm space-y-1">
+              <div class="font-black text-emerald-900">الإجابة الصحيحة (${letters[q.ans]}): ${q.opts[q.ans]}</div>
+              <div class="text-emerald-800 font-medium">الشرح: ${q.exp}</div>
+            </div>
+          </div>`;
+      }).join('');
+    }
+
+    function startMistakeQuiz() {
+      const items = (state.mistakes || []).map(m => {
+        const lvl = LEVELS.find(l => l.id === m.levelId);
+        return lvl && lvl.questions[m.qIdx] ? { level: lvl, qIdx: m.qIdx, q: lvl.questions[m.qIdx] } : null;
+      }).filter(Boolean);
+      if (items.length === 0) return;
+      sfx.click();
+      stopTimer();
+      session = {
+        isMistakeMode: true,
+        mistakeItems: items,
+        level: items[0].level,
+        world: WORLDS[0],
+        idx: 0,
+        hearts: 3,
+        score: 0,
+        xpEarned: 0,
+        combo: 0,
+        maxCombo: 0,
+        timer: 35,
+        timerId: null,
+        answered: false,
+        results: [],
+        lifelines: { fifty: true, hint: true, time: false }
+      };
+      showView('view-play');
+      renderQuestion();
+    }
+
+    document.getElementById('btn-mistakes').addEventListener('click', () => {
+      sfx.click();
+      stopTimer();
+      renderMistakesView();
+      showView('view-mistakes');
+    });
+
+    document.getElementById('btn-mistakes-back').addEventListener('click', () => {
+      sfx.click();
+      renderMap();
+      showView('view-map');
+    });
+
+    document.getElementById('btn-practice-mistakes').addEventListener('click', startMistakeQuiz);
+
+    document.getElementById('btn-clear-mistakes').addEventListener('click', () => {
+      sfx.click();
+      state.mistakes = [];
+      saveState();
+      renderMistakesView();
+    });
+
+    document.getElementById('mistakes-list').addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-remove-mistake]');
+      if (!btn) return;
+      sfx.click();
+      const idx = Number(btn.dataset.removeMistake);
+      state.mistakes.splice(idx, 1);
+      saveState();
+      renderMistakesView();
+    });
+
+    // Achievements Modal
+    document.getElementById('btn-achievements').addEventListener('click', () => {
+      sfx.click();
+      document.getElementById('ach-list').innerHTML = ACHIEVEMENTS.map(a => {
+        const unlocked = state.achievements.includes(a.id);
+        return `
+          <div class="p-3.5 rounded-2xl border ${unlocked ? 'bg-amber-50 border-amber-300' : 'bg-slate-50 border-slate-200 opacity-60'} flex items-center gap-3">
+            <div class="text-2xl">${unlocked ? a.icon : '🔒'}</div>
+            <div>
+              <div class="font-black text-sm text-slate-900">${a.title}</div>
+              <div class="text-xs text-slate-600">${a.desc}</div>
+            </div>
+          </div>`;
+      }).join('');
+      document.getElementById('modal-ach').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-close-ach').addEventListener('click', () => {
+      document.getElementById('modal-ach').classList.add('hidden');
+    });
+
+    // Reset Modal
+    document.getElementById('btn-reset-open').addEventListener('click', () => {
+      sfx.click();
+      document.getElementById('modal-reset').classList.remove('hidden');
+    });
+
+    document.getElementById('btn-reset-cancel').addEventListener('click', () => {
+      document.getElementById('modal-reset').classList.add('hidden');
+    });
+
+    document.getElementById('btn-reset-confirm').addEventListener('click', () => {
+      state = { xp: 0, bestStreak: 0, completed: {}, achievements: [], mistakes: [], mode: state.mode, sound: state.sound };
+      saveState();
+      document.getElementById('modal-reset').classList.add('hidden');
+      renderMap();
+    });
+
+    // Keyboard shortcuts during gameplay
+    document.addEventListener('keydown', (e) => {
+      if (document.getElementById('view-play').classList.contains('hidden')) return;
+      if (!session) return;
+      if (!session.answered && ['1', '2', '3', '4'].includes(e.key)) {
+        const idx = Number(e.key) - 1;
+        const btn = document.querySelector(`[data-opt-idx="${idx}"]`);
+        if (btn && !btn.disabled) handleAnswer(idx);
+      } else if (session.answered && (e.key === 'Enter' || e.key === ' ')) {
+        e.preventDefault();
+        nextQuestion();
+      }
+    });
+
+    // ==================== INIT ====================
+    loadState();
+    renderMap();
+  })();
+  </script>
+</body>
+</html>
